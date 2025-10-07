@@ -1,0 +1,41 @@
+{
+  "folders": [
+    {
+      "name": "AI Control Plane",
+      "path": "ai-control-plane"
+    },
+    {
+      "name": "Documentation Service",
+      "path": "control-plane-docs-service"
+    },
+    {
+      "name": "VM Patching (Operations)",
+      "path": "vmpatching"
+    }
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/__pycache__": true,
+      "**/venv": true,
+      "**/.venv": true
+    },
+    "search.exclude": {
+      "**/node_modules": true,
+      "**/__pycache__": true,
+      "**/venv": true,
+      "**/.venv": true
+    },
+    "git.enableSmartCommit": true,
+    "git.autofetch": true
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-python.python",
+      "ms-azuretools.vscode-docker",
+      "bierner.markdown-mermaid",
+      "redhat.vscode-yaml",
+      "hashicorp.terraform"
+    ]
+  }
+}
