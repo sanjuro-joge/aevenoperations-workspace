@@ -1,6 +1,12 @@
-# 3RDNODE Control Plane Ecosystem
+# AI Control Plane Workspace
 
-This directory contains multiple related repositories that form the complete Control Plane solution.
+[![Repository](https://img.shields.io/badge/repo-ai--control--plane--workspace-purple?style=flat-square)](https://github.com/aevenoperation/ai-control-plane-workspace)
+[![Type](https://img.shields.io/badge/type-workspace-blue?style=flat-square)](.)
+[![Visibility](https://img.shields.io/badge/visibility-internal-orange?style=flat-square)](.)
+
+> Workspace management and tooling for the AI Control Plane multi-repository ecosystem
+
+This repository contains workspace configuration, validation scripts, and documentation for managing the AI Control Plane ecosystem, which consists of multiple related repositories.
 
 ## Repository Structure
 
