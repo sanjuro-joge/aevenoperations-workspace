@@ -1,23 +1,47 @@
 # AI Control Plane Workspace
 
 [![Repository](https://img.shields.io/badge/repo-ai--control--plane--workspace-purple?style=flat-square)](https://github.com/aevenoperation/ai-control-plane-workspace)
-[![Type](https://img.shields.io/badge/type-workspace-blue?style=flat-square)](.)
+[![Type](https://img.shields.io/badge/type-workspace--hub-blue?style=flat-square)](.)
 [![Visibility](https://img.shields.io/badge/visibility-internal-orange?style=flat-square)](.)
 
-> Workspace management and tooling for the AI Control Plane multi-repository ecosystem
+> 🚀 Central orchestration hub for AI Control Plane multi-repository ecosystem
+>
+> Unified automation, documentation, and governance for managing all AI Control Plane repositories.
 
-This repository contains workspace configuration, validation scripts, and documentation for managing the AI Control Plane ecosystem, which consists of multiple related repositories.
+This is the **centralized hub** for the AI Control Plane ecosystem. It provides:
+- ✅ **Centralized Automation** - Cross-repository workflows and process orchestration
+- ✅ **Repository Coordination** - Dependency management and synchronization
+- ✅ **Centralized Documentation** - Architecture, guidelines, and runbooks
+- ✅ **Team Wiki** - Collaborative knowledge base
 
-## Repository Structure
+## 📊 Workspace Structure
 
 ```
-3RDNODE/
-├── vmpatching/                    # VM Patching Operations & Infrastructure
-├── ai-control-plane/              # AI Solution Control Plane
-├── control-plane-docs-service/    # Documentation Microservice
-├── scripts/                       # Shared automation scripts
-└── docs/                          # Cross-repository documentation
+ai-control-plane-workspace/     (You are here - Central Hub)
+│
+├── .automation/                 ⭐ Automation & Orchestration Hub
+│   ├── repos.json              # Source of truth for all repositories
+│   ├── workflows/              # GitHub Actions automation
+│   ├── scripts/                # PowerShell automation scripts
+│   └── configs/                # Validation, sync, deployment rules
+│
+├── docs/              # Centralized documentation
+│   ├── ARCHITECTURE.md         # System design and structure
+│   ├── REPOSITORY_GUIDELINES.md # How repos work together
+│   └── GETTING_STARTED.md      # Step-by-step automation guide
+│
+├── wiki/                       # Team wiki & knowledge base
+│   └── HOME.md                 # Wiki home page
+│
+└── [Managed Repositories]
+    ├── ai-control-plane/       # AI governance platform (Core)
+    ├── AISolution/             # AI solution (Core)
+    ├── ai-control-plane-ui/    # Control plane UI (Service)
+    ├── control-plane-docs-service/  # Docs service (Service)
+    └── vmpatching/             # Operations (Operations)
 ```
+
+**→ Start here:** [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md)
 
 ## Repositories
 
@@ -51,10 +75,10 @@ Microservice for documentation conversion:
 
 ### Open in VS Code
 ```powershell
-code 3rdnode-control-plane.code-workspace
+code ai-control-plane.code-workspace
 ```
 
-This opens all three repositories in a single VS Code workspace.
+This opens all repositories in a single VS Code workspace.
 
 ## Development Workflow
 
@@ -68,7 +92,7 @@ This opens all three repositories in a single VS Code workspace.
 
 #### Update All Repositories
 ```powershell
-# From 3RDNODE directory
+# From aevenoperation directory
 Get-ChildItem -Directory | Where-Object { Test-Path (Join-Path $_.FullName ".git") } | ForEach-Object {
     Push-Location $_.FullName
     Write-Host "Updating $($_.Name)..." -ForegroundColor Cyan
@@ -100,68 +124,296 @@ graph TD
     style C fill:#e8f5e9
 ```
 
-## 🔐 Ensuring You're in the Correct Repository
+## � Quick Start
 
-### Repository Identity Files
-Each repository contains a `.repo-info.json` file with metadata:
+### 1. Understand the Workspace
+Read the guide to understand how this workspace is organized and used:
+```bash
+cat CENTRAL_WORKSPACE_GUIDE.md
+```
+
+### 2. View Managed Repositories
+See all repositories and their metadata:
 ```powershell
-# Check which repository you're in
-Get-Content .repo-info.json | ConvertFrom-Json | Select-Object -ExpandProperty repository
+cat .automation/repos.json | ConvertFrom-Json | 
+  Select-Object -ExpandProperty repositories | 
+  Format-Table id, name, type, dependencies
 ```
 
-### Validation Script
-Verify you're in the correct repository:
+### 3. Run Validation
+Validate all repositories in the workspace:
 ```powershell
-# From any repository
-..\scripts\Confirm-Repository.ps1
-
-# With validation
-..\scripts\Confirm-Repository.ps1 -ExpectedRepo "ai-control-plane"
+.\.automation\scripts\validate-repos.ps1 -all
 ```
 
-### Git Hooks (Auto-Context)
-Install Git hooks to show repository context automatically:
+### 4. Sync Documentation
+Sync central documentation to all repositories:
 ```powershell
-# From 3RDNODE directory
-.\scripts\Install-GitHooks.ps1
+.\.automation\scripts\sync-documentation.ps1 -dryrun
 ```
 
-This adds hooks that display:
-- Repository name on every commit
-- Repository type on branch checkout
-- Color-coded context in terminal
+**→ Full guide:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md)
 
-### PowerShell Prompt Enhancement
-Add repository name to your PowerShell prompt:
-```powershell
-# Add to your PowerShell profile
-. C:\Users\joge\source\repos\3RDNODE\scripts\Set-RepoPrompt.ps1
+---
+
+## 📚 Managed Repositories
+
+| Repository | Type | Purpose | Status |
+|---|---|---|---|
+| **ai-control-plane** | Core | AI governance & multi-cloud orchestration | Active |
+| **AISolution** | Core | AI solution implementation | Active |
+| **ai-control-plane-ui** | Service | Control plane UI & dashboard | Active |
+| **control-plane-docs-service** | Service | Document conversion microservice | Active |
+| **vmpatching** | Operations | VM patching & infrastructure | Active |
+
+See [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) for detailed information.
+
+---
+
+## 🤖 Automation Features
+
+### Validation Workflow
+- **Runs**: Daily + on every push
+- **Checks**: Repository structure, dependencies, configuration
+- **Output**: Validation report with status
+
+### Synchronization Workflow
+- **Runs**: Daily (3 AM UTC)
+- **Syncs**: Documentation, templates, shared configurations
+- **Target**: All managed repositories
+
+### Deployment Orchestration
+- **Strategy**: Sequential with dependency validation
+- **Respects**: Repository dependencies defined in repos.json
+- **Features**: Pre-deployment checks, health verification, auto-rollback
+
+### Scheduled Maintenance
+- **Daily**: Validation and documentation sync
+- **Weekly**: Dependency updates, security scans
+- **Monthly**: Full compliance audit
+
+**→ Details:** [.automation/AUTOMATION_GUIDE.md](.automation/AUTOMATION_GUIDE.md)
+
+---
+
+## 📖 Documentation
+
+### Core Documentation
+- [**CENTRAL_WORKSPACE_GUIDE.md**](CENTRAL_WORKSPACE_GUIDE.md) - Overview and structure
+- [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) - System design
+- [**docs/REPOSITORY_GUIDELINES.md**](docs/REPOSITORY_GUIDELINES.md) - How repos work together
+- [**docs/GETTING_STARTED.md**](docs/GETTING_STARTED.md) - Step-by-step guides
+
+### Automation Documentation
+- [**.automation/AUTOMATION_GUIDE.md**](.automation/AUTOMATION_GUIDE.md) - Automation detailed guide
+- [**.automation/repos.json**](.automation/repos.json) - Repository manifest (source of truth)
+- [**.automation/configs/**](.automation/configs/) - Configuration files
+
+### Team Wiki
+- [**wiki/HOME.md**](wiki/HOME.md) - Team wiki home page
+- FAQ, glossary, and team resources
+
+---
+
+## 🔧 Key Files
+
+| File | Purpose |
+|---|---|
+| [.automation/repos.json](.automation/repos.json) | **Source of truth** for all repository metadata |
+| [.automation/workflows/](.automation/workflows/) | GitHub Actions automation workflows |
+| [.automation/scripts/](.automation/scripts/) | PowerShell automation scripts |
+| [.automation/configs/](.automation/configs/) | Validation, sync, and deployment rules |
+| [docs/](docs/) | Centralized documentation |
+| [wiki/](wiki/) | Team wiki and knowledge base |
+
+---
+
+## 📋 Repository Manifest (repos.json)
+
+The `.automation/repos.json` file is the **single source of truth** for the workspace:
+
+```json
+{
+  "repositories": [
+    {
+      "id": "ai-control-plane",
+      "name": "AI Solution Control Plane",
+      "type": "core",
+      "dependencies": [],
+      "automation": {
+        "enabled": true,
+        "workflows": ["validate", "deploy", "test"]
+      }
+    },
+    // ... other repositories
+  ]
+}
 ```
 
-You'll see prompts like:
+**Use this file to**:
+- List all managed repositories
+- Define repository types and purposes
+- Specify dependencies
+- Configure automation
+
+---
+
+## 🎯 Common Tasks
+
+### Add a New Repository
+1. Update `.automation/repos.json`
+2. Update configuration files in `.automation/configs/`
+3. Create GitHub Actions workflows if needed
+4. Run validation: `.\.automation\scripts\validate-repos.ps1 -all`
+
+See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md#task-1-add-a-new-repository)
+
+### Change Repository Dependencies
+1. Update `dependencies` in `.automation/repos.json`
+2. Verify no circular dependencies
+3. Update deployment phases in `.automation/configs/deployment-rules.json`
+4. Run validation: `.\.automation\scripts\validate-repos.ps1 -all`
+
+See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md#task-2-change-repository-dependencies)
+
+### Trigger Deployment
+1. Go to GitHub Actions tab
+2. Select "Orchestrate Deployments"
+3. Choose environment (dev, staging, production)
+4. Click "Run workflow"
+
+See [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md#task-4-trigger-deployment)
+
+---
+
+## 🔄 Development Workflow
+
 ```
-[ai-control-plane @ main] PS C:\...\ai-control-plane>
-[vmpatching @ feature/new-feature] PS C:\...\vmpatching>
-[control-plane-docs-service @ develop] PS C:\...\control-plane-docs-service>
+Developer makes changes in repository
+    ↓
+Commit and push
+    ↓
+Validation workflow runs (checks dependencies)
+    ↓
+If valid: Documentation sync workflow
+    ↓
+Central workspace updated
+    ↓
+Team notified of changes
 ```
 
-### Visual Indicators
-Each repository README has:
-- 🏷️ **Badge** showing repository name (color-coded)
-- ⚠️ **Warning banner** with links to related repositories
-- 📋 **Purpose statement** to clarify scope
+---
 
-## Best Practices
+## 🚀 Deployment Flow
 
-### ✅ DO
-- Keep each repository focused on a single responsibility
-- Use the workspace file for multi-repo development
-- Coordinate breaking changes via issues
-- Tag releases consistently across repos
-- Document cross-repository dependencies
+```
+1. Trigger deployment orchestration
+   ↓
+2. Pre-deployment validation
+   ↓
+3. Phase 1: Core repositories (ai-control-plane, AISolution)
+   ↓
+4. Phase 2: Service repositories (parallel if no dependencies)
+   ↓
+5. Phase 3: Operations repositories
+   ↓
+6. Health checks and verification
+   ↓
+7. Report results to team
+```
 
-### ❌ DON'T
-- Duplicate code between repositories (use packages/libraries)
+---
+
+## 💡 Best Practices
+
+### 1. Keep repos.json Updated
+Always update the manifest when repositories change.
+
+### 2. Test Before Deploying
+- Run validation first
+- Use dry-run for deployments
+- Test in staging before production
+
+### 3. Use Centralized Configuration
+- Define shared configs in central workspace
+- Reference from individual repositories
+- Avoid duplication
+
+### 4. Document Everything
+- Explain why repositories exist
+- Document dependencies clearly
+- Keep runbooks current
+- Update team wiki
+
+### 5. Follow Dependency Rules
+- No circular dependencies
+- Deploy in dependency order
+- Validate before each phase
+
+---
+
+## 📚 Help & Resources
+
+### Getting Started
+- [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md) - Start here
+- [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) - Step-by-step guides
+- [wiki/HOME.md](wiki/HOME.md) - Team wiki home
+
+### Documentation
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) - System architecture
+- [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) - How repos work together
+- [.automation/AUTOMATION_GUIDE.md](.automation/AUTOMATION_GUIDE.md) - Automation details
+
+### Configuration
+- [.automation/repos.json](.automation/repos.json) - Repository manifest
+- [.automation/configs/](automation/configs/) - Automation configuration
+
+### Support
+- Check the Team Wiki for FAQs
+- Review GitHub Actions logs for workflow issues
+- Create an issue for problems or suggestions
+
+---
+
+## 📞 Support & Contribution
+
+### Reporting Issues
+Issues affecting multiple repositories should be created in this workspace.
+
+### Contributing
+1. Read [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md)
+2. Make changes to repos.json or configuration files
+3. Create a PR with clear description
+4. Ensure validation passes
+5. Wait for team review
+
+### Feedback
+Have suggestions for the automation or documentation?
+- Create an issue in this repository
+- Discuss in team meetings
+- Update the wiki with improvements
+
+---
+
+## 📄 License
+
+This workspace uses the same license as the AI Control Plane. See individual repositories for license details.
+
+---
+
+## 🔗 Related Repositories
+
+- **Main Platform**: [ai-control-plane](ai-control-plane/)
+- **AI Solution**: [AISolution](AISolution/)
+- **UI**: [ai-control-plane-ui](ai-control-plane-ui/)
+- **Documentation Service**: [control-plane-docs-service](control-plane-docs-service/)
+- **Operations**: [vmpatching](vmpatching/)
+
+---
+
+**Last Updated**: December 2025  
+**Status**: Active  
+**Maintained By**: DevOps Team
 - Create circular dependencies
 - Make breaking changes without coordination
 - Mix unrelated concerns in one repository

@@ -1,7 +1,9 @@
 # Ignore individual repository directories (they have their own .git)
 vmpatching/
 ai-control-plane/
+ai-control-plane-ui/
 control-plane-docs-service/
+AISolution/
 
 # OS and IDE files
 .DS_Store
@@ -11,6 +13,7 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+.vs/
 
 # Temporary files
 *.tmp

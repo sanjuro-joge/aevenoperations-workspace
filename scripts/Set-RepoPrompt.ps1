@@ -5,7 +5,7 @@
 .DESCRIPTION
     Adds repository name and Git branch to PowerShell prompt for better context awareness
 .NOTES
-    Add to your PowerShell profile: . C:\Users\joge\source\repos\3RDNODE\scripts\Set-RepoPrompt.ps1
+    Add to your PowerShell profile: . C:\Users\joge\source\repos\aevenoperation\scripts\Set-RepoPrompt.ps1
 #>
 
 function Get-CurrentRepoName {

@@ -89,7 +89,7 @@ Added to each repository:
 ## 📦 File Structure
 
 ```
-3RDNODE/
+aevenoperation/
 ├── ai-control-plane.code-workspace         # VS Code workspace
 ├── README.md                              # Main documentation
 ├── scripts/
@@ -118,12 +118,12 @@ Added to each repository:
 
 #### First-Time Setup
 ```powershell
-# From 3RDNODE directory
+# From aevenoperation directory
 cd scripts
 .\Install-GitHooks.ps1
 
 # Optional: Add to PowerShell profile
-Add-Content $PROFILE "`n. C:\Users\joge\source\repos\3RDNODE\scripts\Set-RepoPrompt.ps1"
+Add-Content $PROFILE "`n. C:\Users\joge\source\repos\aevenoperation\scripts\Set-RepoPrompt.ps1"
 ```
 
 #### Daily Workflow

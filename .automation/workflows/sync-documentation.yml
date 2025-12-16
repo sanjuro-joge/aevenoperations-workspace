@@ -1,0 +1,67 @@
+name: Synchronize Documentation
+
+on:
+  schedule:
+    - cron: '0 3 * * *'  # Daily at 3 AM UTC (after validation)
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force synchronization'
+        required: false
+        default: 'false'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      
+      - name: Set up Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+      
+      - name: Set up PowerShell
+        shell: pwsh
+        run: |
+          Write-Host "PowerShell version: $($PSVersionTable.PSVersion)"
+      
+      - name: Sync documentation (dry-run)
+        shell: pwsh
+        run: |
+          .\.automation\scripts\sync-documentation.ps1 -dryrun -verbose
+      
+      - name: Sync documentation (actual)
+        if: github.event_name == 'schedule' || github.event.inputs.force == 'true'
+        shell: pwsh
+        run: |
+          .\.automation\scripts\sync-documentation.ps1 -force -verbose
+      
+      - name: Commit changes
+        if: github.event_name == 'schedule' || github.event.inputs.force == 'true'
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit"
+          else
+            git add -A
+            git commit -m "docs: sync documentation across repositories"
+            git push
+          fi
+      
+      - name: Create summary
+        shell: pwsh
+        run: |
+          Write-Host "✓ Documentation synchronization completed" -ForegroundColor Green
+          Write-Host "Next: Review changes and merge if needed" -ForegroundColor Cyan
+
+  notify:
+    needs: sync
+    runs-on: ubuntu-latest
+    if: always()
+    steps:
+      - name: Report status
+        run: |
+          echo "Sync Status: ${{ needs.sync.result }}"

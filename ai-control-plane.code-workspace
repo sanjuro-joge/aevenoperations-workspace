@@ -11,6 +11,9 @@
     {
       "name": "VM Patching (Operations)",
       "path": "vmpatching"
+    },
+    {
+      "path": "AISolution"
     }
   ],
   "settings": {
@@ -27,7 +30,8 @@
       "**/.venv": true
     },
     "git.enableSmartCommit": true,
-    "git.autofetch": true
+    "git.autofetch": true,
+    "powershell.cwd": "AI Control Plane"
   },
   "extensions": {
     "recommendations": [

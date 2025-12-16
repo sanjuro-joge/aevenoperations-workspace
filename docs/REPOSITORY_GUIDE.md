@@ -67,7 +67,7 @@ cd ..\vmpatching                   # Blue - Operations
 cd ..\ai-control-plane              # Yellow - Architecture
 cd ..\control-plane-docs-service    # Green - Microservice
 
-# From 3RDNODE root
+# From aevenoperation root
 cd vmpatching
 cd ai-control-plane
 cd control-plane-docs-service
@@ -75,7 +75,7 @@ cd control-plane-docs-service
 
 ### Open All in VS Code
 ```powershell
-# From 3RDNODE directory
+# From aevenoperation directory
 code ai-control-plane.code-workspace
 ```
 
@@ -125,7 +125,7 @@ control-plane-docs-service/
 
 ### One-Time Setup (Recommended)
 ```powershell
-# From 3RDNODE directory
+# From aevenoperation directory
 cd scripts
 
 # Install Git hooks (shows repo context on commits/checkouts)
@@ -133,7 +133,7 @@ cd scripts
 
 # Optional: Add to PowerShell profile for colored prompts
 # Add this line to $PROFILE:
-# . C:\Users\joge\source\repos\3RDNODE\scripts\Set-RepoPrompt.ps1
+# . C:\Users\joge\source\repos\aevenoperation\scripts\Set-RepoPrompt.ps1
 ```
 
 ### Daily Usage

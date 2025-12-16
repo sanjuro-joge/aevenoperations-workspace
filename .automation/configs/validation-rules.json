@@ -1,0 +1,32 @@
+{
+  "validation": {
+    "required_files": [
+      "README.md",
+      "CONTRIBUTING.md",
+      ".gitignore"
+    ],
+    "checks": {
+      "readme_present": true,
+      "license_present": true,
+      "contributing_present": true,
+      "valid_json": true,
+      "valid_yaml": true,
+      "no_secrets": true
+    },
+    "lint": {
+      "markdown": true,
+      "json": true,
+      "yaml": true
+    }
+  },
+  "naming_conventions": {
+    "repo_id": "^[a-z0-9-]+$",
+    "branch": "^(main|develop|feature/.+|bugfix/.+|release/.+)$",
+    "commit": "^(feat|fix|docs|style|refactor|perf|test|chore)\\(.+\\):"
+  },
+  "severity_levels": {
+    "critical": ["missing_readme", "missing_license", "secrets_found"],
+    "warning": ["missing_contributing", "outdated_dependencies"],
+    "info": ["naming_convention_violation"]
+  }
+}

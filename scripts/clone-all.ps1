@@ -1,7 +1,7 @@
 #!/usr/bin/env pwsh
 <#
 .SYNOPSIS
-    Clone all repositories for the 3RDNODE Control Plane ecosystem
+    Clone all repositories for the CNS Control Plane ecosystem
 .DESCRIPTION
     This script clones all related repositories into the correct structure
 #>

@@ -1,0 +1,49 @@
+{
+  "deployment": {
+    "strategy": "sequential",
+    "respect_dependencies": true,
+    "rollback_on_failure": true,
+    "notification_channel": "github"
+  },
+  "deployment_order": [
+    {
+      "phase": 1,
+      "repos": ["ai-control-plane"],
+      "description": "Core infrastructure",
+      "wait_for_success": true
+    },
+    {
+      "phase": 2,
+      "repos": ["AISolution"],
+      "description": "AI solution (depends on control-plane)",
+      "dependencies": ["ai-control-plane"],
+      "wait_for_success": true
+    },
+    {
+      "phase": 3,
+      "repos": ["ai-control-plane-ui", "control-plane-docs-service"],
+      "description": "Services (depends on control-plane)",
+      "dependencies": ["ai-control-plane"],
+      "parallel": true,
+      "wait_for_success": true
+    },
+    {
+      "phase": 4,
+      "repos": ["vmpatching"],
+      "description": "Operations (no dependencies)",
+      "wait_for_success": true
+    }
+  ],
+  "validation": {
+    "pre_deployment": true,
+    "health_checks": true,
+    "smoke_tests": true,
+    "timeout_minutes": 30
+  },
+  "notifications": {
+    "enabled": true,
+    "on_failure": true,
+    "on_success": true,
+    "channels": ["github-issue", "email"]
+  }
+}

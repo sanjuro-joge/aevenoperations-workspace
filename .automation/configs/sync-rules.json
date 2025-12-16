@@ -1,0 +1,36 @@
+{
+  "sync_configuration": {
+    "schedule": "0 2 * * *",
+    "on_push": true,
+    "preserve_local": true,
+    "conflict_resolution": "keep_local"
+  },
+  "sync_rules": {
+    "documentation": {
+      "enabled": true,
+      "source": "docs/",
+      "destination_pattern": "{repo}/docs/central/",
+      "files": ["*.md", "*.txt", "index.json"],
+      "preserve_existing": true
+    },
+    "templates": {
+      "enabled": true,
+      "source": "templates/",
+      "destination_pattern": "{repo}/templates/",
+      "files": ["*.template.*", "*.example"],
+      "preserve_existing": false
+    },
+    "automation": {
+      "enabled": true,
+      "source": ".automation/",
+      "destination_pattern": "{repo}/.automation/",
+      "files": ["repos.json", "validation-rules.json"],
+      "preserve_existing": false
+    }
+  },
+  "exclusions": {
+    "paths": [".git/", "node_modules/", "venv/", "*.lock"],
+    "repos": [],
+    "files": [".env", "secrets.json"]
+  }
+}

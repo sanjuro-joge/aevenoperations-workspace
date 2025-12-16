@@ -1,0 +1,258 @@
+{
+  "workspace": {
+    "name": "AI Control Plane Workspace",
+    "description": "Central orchestration hub for managing all AI Control Plane repositories",
+    "purpose": "Centralized documentation, automation, and workflow orchestration",
+    "owner": "aevenoperation",
+    "type": "workspace"
+  },
+  "repositories": [
+    {
+      "id": "AISolution",
+      "name": "AI Solution",
+      "description": "Foundational AI solution - 'Father of information and process'",
+      "type": "foundation",
+      "owner": "aevenoperation",
+      "path": "AISolution",
+      "purposes": [
+        "Foundational AI architecture and patterns",
+        "Original solution implementation",
+        "Research and proof-of-concepts",
+        "Parent repository for ai-control-plane evolution"
+      ],
+      "dependencies": [],
+      "automation": {
+        "enabled": true,
+        "workflows": ["build", "test", "validate"],
+        "failure_detection": {
+          "enabled": true,
+          "exclude_workflows": ["scheduled-*", "dependabot/*"],
+          "severity_routing": {
+            "critical": "#critical-alerts",
+            "high": "#aisolution-alerts",
+            "medium": "#aisolution-log"
+          },
+          "component_assignments": {
+            "terraform": ["@infrastructure-team"],
+            "dotnet": ["@backend-team"],
+            "docker": ["@devops-team"],
+            "azure_cli": ["@infrastructure-team"]
+          },
+          "deduplication": {
+            "enabled": true,
+            "lookback_days": 7,
+            "match_by": ["workflow_name", "error_pattern"]
+          },
+          "notifications": {
+            "slack": {
+              "enabled": true,
+              "batch_medium_severity": true,
+              "batch_interval_minutes": 60
+            }
+          }
+        }
+      },
+      "notes": "Parent repository - architectural foundation for ai-control-plane"
+    },
+    {
+      "id": "ai-control-plane",
+      "name": "AI Solution Control Plane",
+      "description": "Production governance platform evolved from AISolution",
+      "type": "core",
+      "owner": "aevenoperation",
+      "path": "ai-control-plane",
+      "purposes": [
+        "AI-powered governance and policy enforcement",
+        "Multi-cloud orchestration",
+        "Production control plane implementation",
+        "Infrastructure templates"
+      ],
+      "dependencies": [],
+      "automation": {
+        "enabled": true,
+        "workflows": ["validate", "deploy", "test"],
+        "failure_detection": {
+          "enabled": true,
+          "exclude_workflows": ["scheduled-*", "dependabot/*", "manual-*"],
+          "severity_routing": {
+            "critical": "#critical-alerts",
+            "high": "#devops-alerts",
+            "medium": "#devops-log"
+          },
+          "component_assignments": {
+            "terraform": ["@infrastructure-team"],
+            "dotnet": ["@backend-team"],
+            "docker": ["@devops-team"],
+            "azure_cli": ["@infrastructure-team"],
+            "powershell": ["@devops-team"]
+          },
+          "deduplication": {
+            "enabled": true,
+            "lookback_days": 7,
+            "match_by": ["workflow_name", "error_pattern", "component"]
+          },
+          "notifications": {
+            "slack": {
+              "enabled": true,
+              "batch_medium_severity": true,
+              "batch_interval_minutes": 60,
+              "mentions": {
+                "critical": ["@devops-team", "@infrastructure-team"],
+                "high": ["@devops-team"]
+              }
+            }
+          }
+        }
+      },
+      "evolved_from": "AISolution",
+      "notes": "Evolved from AISolution principles and architecture"
+    },
+    {
+      "id": "ai-control-plane-ui",
+      "name": "AI Control Plane UI",
+      "description": "User interface for the AI Control Plane",
+      "type": "service",
+      "owner": "aevenoperation",
+      "path": "ai-control-plane-ui",
+      "purposes": [
+        "Control plane frontend",
+        "User dashboard and management interface"
+      ],
+      "dependencies": ["ai-control-plane"],
+      "automation": {
+        "enabled": true,
+        "workflows": ["build", "test", "deploy"],
+        "failure_detection": {
+          "enabled": true,
+          "exclude_workflows": ["scheduled-*", "dependabot/*"],
+          "severity_routing": {
+            "critical": "#critical-alerts",
+            "high": "#frontend-alerts",
+            "medium": "#frontend-log"
+          },
+          "component_assignments": {
+            "typescript": ["@frontend-team"],
+            "react": ["@frontend-team"],
+            "docker": ["@devops-team"],
+            "npm": ["@frontend-team"]
+          },
+          "deduplication": {
+            "enabled": true,
+            "lookback_days": 7,
+            "match_by": ["workflow_name", "error_pattern"]
+          },
+          "notifications": {
+            "slack": {
+              "enabled": true,
+              "batch_medium_severity": true,
+              "batch_interval_minutes": 60
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "control-plane-docs-service",
+      "name": "Control Plane Docs Service",
+      "description": "Documentation microservice for document conversion",
+      "type": "service",
+      "owner": "aevenoperation",
+      "path": "control-plane-docs-service",
+      "purposes": [
+        "Document format conversion (MD to PDF/DOCX)",
+        "Documentation API service",
+        "Centralized documentation processing"
+      ],
+      "dependencies": [],
+      "automation": {
+        "enabled": true,
+        "workflows": ["build", "test", "deploy"],
+        "failure_detection": {
+          "enabled": true,
+          "exclude_workflows": ["scheduled-*", "dependabot/*"],
+          "severity_routing": {
+            "critical": "#critical-alerts",
+            "high": "#services-alerts",
+            "medium": "#services-log"
+          },
+          "component_assignments": {
+            "python": ["@backend-team"],
+            "docker": ["@devops-team"],
+            "pip": ["@backend-team"]
+          },
+          "deduplication": {
+            "enabled": true,
+            "lookback_days": 7,
+            "match_by": ["workflow_name", "error_pattern"]
+          },
+          "notifications": {
+            "slack": {
+              "enabled": true,
+              "batch_medium_severity": true,
+              "batch_interval_minutes": 60
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "vmpatching",
+      "name": "VM Patching Operations",
+      "description": "VM patching automation and infrastructure operations",
+      "type": "operations",
+      "owner": "aevenoperation",
+      "path": "vmpatching",
+      "purposes": [
+        "VM patching automation",
+        "Infrastructure operations",
+        "Runbook automation",
+        "Operational learnings that inform control plane"
+      ],
+      "dependencies": [],
+      "automation": {
+        "enabled": true,
+        "workflows": ["validate", "deploy", "patch"],
+        "failure_detection": {
+          "enabled": true,
+          "exclude_workflows": ["scheduled-*", "dependabot/*"],
+          "severity_routing": {
+            "critical": "#critical-alerts",
+            "high": "#operations-alerts",
+            "medium": "#operations-log"
+          },
+          "component_assignments": {
+            "powershell": ["@operations-team"],
+            "terraform": ["@infrastructure-team"],
+            "azure_cli": ["@infrastructure-team"],
+            "ansible": ["@operations-team"]
+          },
+          "deduplication": {
+            "enabled": true,
+            "lookback_days": 7,
+            "match_by": ["workflow_name", "error_pattern", "component"]
+          },
+          "notifications": {
+            "slack": {
+              "enabled": true,
+              "batch_medium_severity": true,
+              "batch_interval_minutes": 60,
+              "mentions": {
+                "critical": ["@operations-team"],
+                "high": ["@operations-team"]
+              }
+            }
+          }
+        }
+      },
+      "informs": ["ai-control-plane"],
+      "notes": "Operations patterns and learnings inform control plane governance"
+    }
+  ],
+  "automation_rules": {
+    "sync_frequency": "daily",
+    "validation_on_push": true,
+    "cross_repo_checks": true,
+    "dependency_validation": true,
+    "documentation_sync": true
+  }
+}
