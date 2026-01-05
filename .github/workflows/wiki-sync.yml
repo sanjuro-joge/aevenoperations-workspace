@@ -112,6 +112,7 @@ jobs:
         id: check_changes
         run: |
           cd wiki
+          git add -A
           if git diff --quiet && git diff --cached --quiet; then
             echo "has_changes=false" >> $GITHUB_OUTPUT
             echo "No changes detected in wiki"
