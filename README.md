@@ -208,6 +208,10 @@ See [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) for detailed 
 - [Operations Runbooks](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations) - Troubleshooting and procedures
 - [Governance & Policies](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance) - Standards and contribution guidelines
 
+**Contributing to Wiki:**
+- [WIKI_CONTRIBUTING.md](WIKI_CONTRIBUTING.md) - Complete wiki contribution guide
+- [Wiki Templates](docs/wiki-templates/) - Standard templates for consistent documentation
+
 ### Core Documentation (Versioned)
 - [**CENTRAL_WORKSPACE_GUIDE.md**](CENTRAL_WORKSPACE_GUIDE.md) - Workspace overview and structure
 - [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) - Detailed multi-repo system design
@@ -387,11 +391,19 @@ Always update the manifest when repositories change.
 Issues affecting multiple repositories should be created in this workspace.
 
 ### Contributing
-1. Read [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md)
-2. Make changes to repos.json or configuration files
+
+**Code & Infrastructure**:
+1. Read [CONTRIBUTING.md](CONTRIBUTING.md) for general contribution guidelines
+2. Read [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) for repository coordination
 3. Create a PR with clear description
 4. Ensure validation passes
 5. Wait for team review
+
+**Wiki & Documentation**:
+1. Read [WIKI_CONTRIBUTING.md](WIKI_CONTRIBUTING.md) for wiki contribution guidelines
+2. Use templates from [docs/wiki-templates/](docs/wiki-templates/) for consistent formatting
+3. Follow the style guide and review process
+4. Get approval from page owner
 
 ### Feedback
 Have suggestions for the automation or documentation?

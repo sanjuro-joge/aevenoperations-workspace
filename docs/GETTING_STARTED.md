@@ -1,4 +1,20 @@
-# AI Control Plane - Getting Started with Automation
+# Getting Started with Automation
+
+> **Last Reviewed**: 2026-01-05 | **Owner**: @platform-team
+
+> **Template Note**: This page follows the [PAGE-TEMPLATE.md](wiki-templates/PAGE-TEMPLATE.md) structure - see [WIKI_CONTRIBUTING.md](../WIKI_CONTRIBUTING.md#example-1-standard-page) for details.
+
+## Purpose
+This guide provides step-by-step instructions for working with the AI Control Plane workspace automation system, including validation, documentation sync, and deployment orchestration.
+
+## Audience
+Platform engineers, DevOps engineers, and repository maintainers who need to work with workspace automation, manage repositories, or orchestrate deployments.
+
+## Prerequisites
+- Access to the ai-control-plane-workspace repository
+- PowerShell 7+ or Windows PowerShell 5.1
+- Git installed and configured
+- Understanding of the workspace structure (see [CENTRAL_WORKSPACE_GUIDE.md](../CENTRAL_WORKSPACE_GUIDE.md))
 
 > **Also available**: [Quick Start Guide (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Quick-Start-Guide) - 5-minute quick start  
 > **Note**: This document provides detailed automation guides. For a quick overview, see the wiki version.
@@ -76,6 +92,8 @@ cat .automation/repos.json | ConvertFrom-Json |
 - Deployment order changes
 
 ## Common Tasks
+
+This section provides examples of common tasks you'll perform with the automation system.
 
 ### Task 1: Add a New Repository
 
@@ -251,14 +269,17 @@ gh workflow run deploy-orchestration.yml -f environment=staging -f dry_run=true
 - Review validation reports
 - Fix issues promptly
 
-## Useful Links
+## See Also
 
-- 📄 [Central Workspace Guide](../CENTRAL_WORKSPACE_GUIDE.md)
-- 📄 [Automation Guide](.automation/AUTOMATION_GUIDE.md)
-- 📄 [Architecture Guide](docs/ARCHITECTURE.md)
-- 📄 [Repository Guidelines](docs/REPOSITORY_GUIDELINES.md)
-- 📊 [Repository Manifest](.automation/repos.json)
+- [Central Workspace Guide](../CENTRAL_WORKSPACE_GUIDE.md) - Workspace overview and structure
+- [Automation Guide](../.automation/AUTOMATION_GUIDE.md) - Detailed automation documentation
+- [Architecture Guide](ARCHITECTURE.md) - System architecture details
+- [Repository Guidelines](REPOSITORY_GUIDELINES.md) - Repository coordination rules
+- [Repository Manifest](../.automation/repos.json) - Source of truth for all repositories
+
+## References
+- [GitHub Actions Documentation](https://docs.github.com/actions) - Official GitHub Actions docs
+- [PowerShell Documentation](https://docs.microsoft.com/powershell/) - PowerShell reference
 
 ---
-
-**Need help?** Check the documentation links above or contact the DevOps team.
+*Page maintained by: @platform-team | Last updated: 2026-01-05*
