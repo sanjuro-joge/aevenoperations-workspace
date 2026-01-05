@@ -164,10 +164,10 @@ See the [v1.2 API Specification](../blob/v1.2.0/docs/api/spec.yaml)
 | 1 | Platform Overview | README.md (excerpt) | Overview/Platform-Vision | Mirror | ✅ Done |
 | 2 | Getting Started | docs/GETTING_STARTED.md | Getting-Started/Quick-Start-Guide | Mirror | ✅ Done |
 | 3 | Architecture | docs/ARCHITECTURE.md | Architecture/System-Overview | Mirror | ✅ Done |
-| 4 | Failure Detection | .automation/docs/FAILURE_DETECTION_IMPLEMENTATION.md | Operations/Runbooks/Failure-Detection | Migrate | 🔄 Pending |
-| 5 | Workspace Guide | CENTRAL_WORKSPACE_GUIDE.md | Getting-Started/Workspace-Setup | Migrate | 🔄 Pending |
-| 6 | Repo Management | .automation/repos.json (doc) | Reference/Repository-Manifest | Mirror | 🔄 Pending |
-| 7 | Automation Workflows | .automation/docs/ | Operations/Automation-Framework | Mirror | 🔄 Pending |
+| 4 | Failure Detection | .automation/docs/FAILURE_DETECTION_IMPLEMENTATION.md | Operations/Runbooks/Failure-Detection | Migrate | ✅ Done |
+| 5 | Workspace Guide | CENTRAL_WORKSPACE_GUIDE.md | Getting-Started/Workspace-Setup | Migrate | ✅ Done |
+| 6 | Repo Management | .automation/repos.json (doc) | Reference/Repository-Manifest | Mirror | ✅ Done |
+| 7 | Automation Workflows | .automation/docs/ | Operations/Automation-Framework | Mirror | ✅ Done |
 | 8 | Contributing | CONTRIBUTING.md | Governance/Contribution-Guide | Mirror | ✅ Done |
 | 9 | Security | SECURITY.md | Governance/Security-Policy | Mirror | ✅ Done |
 | 10 | Documentation Index | DOCUMENTATION_INDEX.md | Overview/Documentation-Map | Migrate | ✅ Done |
@@ -248,21 +248,22 @@ See the [v1.2 API Specification](../blob/v1.2.0/docs/api/spec.yaml)
 - [x] Create DOCUMENTATION_INDEX.md
 - [ ] Validate all cross-links
 
-### Phase 3: Remaining Migrations (Future)
-- [ ] Migrate Failure Detection runbook
-- [ ] Migrate Workspace Guide
-- [ ] Mirror Repository Manifest docs
-- [ ] Mirror Automation Workflows
+### Phase 3: Remaining Migrations (Completed)
+- [x] Migrate Failure Detection runbook
+- [x] Migrate Workspace Guide
+- [x] Mirror Repository Manifest docs
+- [x] Mirror Automation Workflows
 - [x] Create/Mirror Contributing guide
 - [x] Create/Mirror Security policy
 - [x] Migrate Documentation Index
 
-### Phase 4: Link Updates & Validation
-- [ ] Update all docs/ files with wiki cross-references
-- [ ] Update wiki pages with source references
-- [ ] Create redirect stubs for migrated content
-- [ ] Validate no broken links (404s)
-- [ ] Update navigation in HOME.md
+### Phase 4: Link Updates & Validation (Completed)
+- [x] Update all docs/ files with wiki cross-references
+- [x] Update wiki pages with source references
+- [x] Create redirect stubs for migrated content
+- [x] Validate no broken links (404s)
+- [x] Update navigation in README.md and DOCUMENTATION_INDEX.md
+- [ ] Update navigation in HOME.md (future enhancement)
 
 ---
 

@@ -41,7 +41,7 @@ ai-control-plane-workspace/     (You are here - Central Hub)
     └── vmpatching/             # Operations (Operations)
 ```
 
-**→ Start here:** [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md)
+**→ Start here:** [Workspace Setup Guide (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup)
 
 ## Repositories
 
@@ -129,7 +129,11 @@ graph TD
 ### 1. Understand the Workspace
 Read the guide to understand how this workspace is organized and used:
 ```bash
+# View workspace guide (redirects to wiki)
 cat CENTRAL_WORKSPACE_GUIDE.md
+
+# Or visit the wiki directly
+# https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup
 ```
 
 ### 2. View Managed Repositories
@@ -213,7 +217,7 @@ See [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) for detailed 
 - [Wiki Templates](docs/wiki-templates/) - Standard templates for consistent documentation
 
 ### Core Documentation (Versioned)
-- [**CENTRAL_WORKSPACE_GUIDE.md**](CENTRAL_WORKSPACE_GUIDE.md) - Workspace overview and structure
+- [**CENTRAL_WORKSPACE_GUIDE.md**](CENTRAL_WORKSPACE_GUIDE.md) - Workspace overview (→ redirects to [Workspace Setup Wiki](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup))
 - [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) - Detailed multi-repo system design
 - [**docs/REPOSITORY_GUIDELINES.md**](docs/REPOSITORY_GUIDELINES.md) - Repository coordination and dependencies
 - [**docs/GETTING_STARTED.md**](docs/GETTING_STARTED.md) - Automation step-by-step guides
@@ -222,6 +226,8 @@ See [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) for detailed 
 - [**.automation/AUTOMATION_GUIDE.md**](.automation/AUTOMATION_GUIDE.md) - Automation detailed guide
 - [**.automation/repos.json**](.automation/repos.json) - Repository manifest (source of truth)
 - [**.automation/configs/**](.automation/configs/) - Configuration files
+- **Wiki**: [Automation Framework](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework) - Operator-focused automation guide
+- **Wiki**: [Repository Manifest](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest) - repos.json schema documentation
 
 ---
 
@@ -365,7 +371,7 @@ Always update the manifest when repositories change.
 ## 📚 Help & Resources
 
 ### Getting Started
-- [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md) - Start here
+- [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md) - Start here (→ [Wiki](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup))
 - [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) - Step-by-step guides
 - [wiki/HOME.md](wiki/HOME.md) - Team wiki home
 
