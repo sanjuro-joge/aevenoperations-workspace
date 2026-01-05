@@ -1,5 +1,9 @@
 # AI Control Plane Workspace - Automation Guide
 
+> **Also available**: [Wiki: Operations/Automation-Framework](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework) (may be more current for operational content)
+
+> **Repository Manifest**: For detailed documentation on the `repos.json` schema, see [Wiki: Reference/Repository-Manifest](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest)
+
 ## Overview
 
 The AI Control Plane Workspace serves as the **central hub** for:

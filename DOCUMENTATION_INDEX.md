@@ -44,6 +44,7 @@ Platform introduction and strategic vision
 Onboarding guides and quick wins
 - [Prerequisites](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Prerequisites) - Required tools and access
 - [Quick Start Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Quick-Start-Guide) - 5-minute setup
+- [Workspace Setup](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup) - Workspace configuration guide
 
 ### [Architecture](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture)
 System design and technical architecture
@@ -53,9 +54,10 @@ System design and technical architecture
 ### [Operations](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations)
 Runbooks, monitoring, and operational procedures
 - [Runbooks](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#runbooks) - Operational procedures
-  - [Failure Detection](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations/Runbooks/Failure-Detection) - Automated failure handling
+  - [Failure Detection](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Runbooks-Failure-Detection) - Automated failure handling
+  - [Automation Framework](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework) - Automation workflows and scripts
 - [Troubleshooting](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#troubleshooting) - Common issues and solutions
-  - [Common Issues](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations/Troubleshooting/Common-Issues)
+  - [Common Issues](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Troubleshooting-Common-Issues)
 
 ### [Governance](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance)
 Policies, standards, and contribution guidelines
@@ -65,6 +67,7 @@ Policies, standards, and contribution guidelines
 ### [Reference](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference)
 APIs, CLIs, and technical reference
 - [API Reference](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Reference) - API documentation
+- [Repository Manifest](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest) - repos.json schema and usage
 - [CLI Tools](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference#cli-tools) - Command-line tools
 
 ### [Roadmap](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Roadmap)
@@ -104,8 +107,10 @@ Features, releases, and changelog
 ### Workspace & Getting Started
 | Document | Description | Location |
 |----------|-------------|----------|
-| [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md) | Workspace overview and structure | Root |
+| [CENTRAL_WORKSPACE_GUIDE.md](CENTRAL_WORKSPACE_GUIDE.md) | Workspace overview (redirect to wiki) | Root |
 | [README.md](README.md) | Repository introduction | Root |
+
+> **Note**: Workspace Guide has been migrated to the wiki. See [Workspace Setup (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup)
 
 ---
 
@@ -123,9 +128,14 @@ Features, releases, and changelog
 ### Automation Documentation
 | Document | Description | Location |
 |----------|-------------|----------|
-| [Failure Detection Implementation](.automation/docs/FAILURE_DETECTION_IMPLEMENTATION.md) | Automated failure detection setup | `.automation/docs/` |
+| [Failure Detection](.automation/docs/FAILURE_DETECTION_IMPLEMENTATION.md) | Automated failure detection (redirect to wiki) | `.automation/docs/` |
 
-> **Also see**: [Operations Runbooks (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#runbooks) for operational procedures
+> **Note**: Failure Detection documentation has been migrated to the wiki. See [Failure Detection Runbook (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Runbooks-Failure-Detection)
+
+> **Also see**: 
+> - [Automation Framework (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework) for workflow documentation
+> - [Repository Manifest (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest) for repos.json schema
+> - [Operations Runbooks (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#runbooks) for operational procedures
 
 ---
 
@@ -139,17 +149,19 @@ Features, releases, and changelog
 ### "I want to get started quickly"
 1. 🚀 [Quick Start Guide (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Quick-Start-Guide)
 2. 📋 [Prerequisites (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Prerequisites)
-3. 📁 [Workspace Guide](CENTRAL_WORKSPACE_GUIDE.md)
+3. 📁 [Workspace Setup (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started-Workspace-Setup)
 
 ### "I need to use automation"
 1. 🤖 [Getting Started with Automation (docs)](docs/GETTING_STARTED.md)
 2. 📖 [Automation Guide](.automation/AUTOMATION_GUIDE.md)
-3. 📋 [Repository Manifest](.automation/repos.json)
+3. 🌐 [Automation Framework (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework)
+4. 📋 [Repository Manifest (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest)
 
 ### "I'm troubleshooting an issue"
 1. 🔍 [Common Issues (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations/Troubleshooting/Common-Issues)
 2. 📖 [Operations Runbooks (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#runbooks)
-3. 🔧 [Failure Detection (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations/Runbooks/Failure-Detection)
+3. 🔧 [Failure Detection (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Runbooks-Failure-Detection)
+4. 🤖 [Automation Framework (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework)
 
 ### "I want to contribute"
 1. 🤝 [Contribution Guide (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance/Contribution-Guide)
