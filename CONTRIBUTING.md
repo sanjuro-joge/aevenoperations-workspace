@@ -255,6 +255,13 @@ Update the [Team Wiki](https://github.com/aevenoperation/ai-control-plane-worksp
 - Governance policies
 - Troubleshooting guides
 
+**See**: [WIKI_CONTRIBUTING.md](WIKI_CONTRIBUTING.md) for detailed wiki contribution guidelines, including:
+- Review and approval workflows
+- Owner responsibilities
+- Fast-track exception process
+- Quarterly review requirements
+- Quality standards
+
 #### docs/ Directory (Technical, Versioned)
 Update `docs/` for:
 - Technical architecture
@@ -297,6 +304,11 @@ Contributors are recognized in:
 - [Documentation Index](DOCUMENTATION_INDEX.md) - Complete documentation map
 - [Repository Guidelines](docs/REPOSITORY_GUIDELINES.md) - Repository coordination
 
+### Wiki Contributions
+- [WIKI_CONTRIBUTING.md](WIKI_CONTRIBUTING.md) - Comprehensive wiki contribution guide
+- [Ownership Matrix](wiki/Governance/Ownership-Matrix.md) - Wiki ownership and SLAs
+- [Wiki Contribution Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance/Contribution-Guide) - Published wiki guide
+
 ### Getting Started
 - [Quick Start Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Quick-Start-Guide) - 5-minute setup
 - [Prerequisites](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Prerequisites) - Required tools
@@ -308,8 +320,8 @@ Contributors are recognized in:
 
 ---
 
-**Last Updated**: December 17, 2025  
-**Maintained By**: Platform Team  
-**Version**: 1.0
+**Last Updated**: 2026-01-05  
+**Maintained By**: Platform Team & Governance Team  
+**Version**: 1.1
 
-> **Note**: For the most current operational guidelines, always refer to the [Wiki Contribution Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance/Contribution-Guide).
+> **Note**: For the most current operational guidelines, always refer to the [Wiki Contribution Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance/Contribution-Guide) and [WIKI_CONTRIBUTING.md](WIKI_CONTRIBUTING.md) for wiki-specific workflows.
