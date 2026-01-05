@@ -23,26 +23,53 @@ jobs:
           fetch-depth: 0
       
       - name: Checkout wiki repository
+        id: checkout_wiki
+        continue-on-error: true
         uses: actions/checkout@v4
         with:
           repository: ${{ github.repository }}.wiki
           path: wiki
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
+
+      - name: Verify wiki repository is initialized
+        id: verify_wiki
+        run: |
+          if [ "${{ steps.checkout_wiki.outcome }}" != "success" ]; then
+            echo "❌ Wiki git repository not found or could not be cloned." >&2
+            echo "   Expected: https://github.com/${{ github.repository }}.wiki" >&2
+            echo "   To fix this:" >&2
+            echo "     1. Ensure Wiki is enabled in the repository settings." >&2
+            echo "     2. Open the Wiki tab in GitHub and create the first page (e.g. 'Home')." >&2
+            echo "     3. Re-run this workflow." >&2
+            exit 1
+          fi
+
+      - name: Enforce branch and mode policy
+        run: |
+          echo "Branch: ${{ github.ref_name }}, dry_run: ${{ inputs.dry_run }}"
+          if [ "${{ github.ref_name }}" != "main" ] && [ "${{ inputs.dry_run }}" = "false" ]; then
+            echo "❌ Non-dry-run Wiki Sync is only allowed from the 'main' branch." >&2
+            echo "   Current ref: ${{ github.ref_name }}" >&2
+            echo "   Set 'dry_run' to true when running from feature branches." >&2
+            exit 1
+          fi
       
       - name: Set up Git configuration
+        if: success()
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
       
       - name: Set up PowerShell
+        if: success()
         shell: pwsh
         run: |
           Write-Host "PowerShell version: $($PSVersionTable.PSVersion)" -ForegroundColor Cyan
           Write-Host "OS: $($PSVersionTable.OS)" -ForegroundColor Cyan
       
       - name: Run wiki sync (dry-run mode)
-        if: inputs.dry_run == true
+        if: success() && inputs.dry_run == true
         shell: pwsh
         run: |
           Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
@@ -59,7 +86,7 @@ jobs:
           Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
       
       - name: Run wiki sync (actual mode)
-        if: inputs.dry_run == false
+        if: success() && inputs.dry_run == false
         shell: pwsh
         run: |
           Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
@@ -81,7 +108,7 @@ jobs:
           }
       
       - name: Check for wiki changes
-        if: inputs.dry_run == false
+        if: success() && inputs.dry_run == false
         id: check_changes
         run: |
           cd wiki
@@ -118,6 +145,7 @@ jobs:
           Write-Host "  Mode: ${{ inputs.dry_run && 'DRY RUN' || 'SYNC' }}" -ForegroundColor White
           Write-Host "  Status: ${{ job.status }}" -ForegroundColor White
           Write-Host "  Triggered by: @${{ github.actor }}" -ForegroundColor White
+          Write-Host "  Run URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" -ForegroundColor White
           Write-Host ""
           
           if ('${{ inputs.dry_run }}' -eq 'true') {

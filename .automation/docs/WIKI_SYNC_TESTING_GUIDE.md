@@ -184,6 +184,14 @@ After successful sync (dry_run=false):
 **Cause**: Incorrect path to Sync-Wiki.ps1  
 **Solution**: Verify path in workflow matches: `.automation/scripts/Sync-Wiki.ps1`
 
+### Issue: "Run failed – investigating a specific run ID"
+
+**Context**: Historical failures (for example, run `20720290160`) are easier to triage when you can quickly locate the exact workflow run and correlate it with logs and configuration at that point in time.  
+**Solution**: 
+- Use the **Summary** step output, which now prints a direct `Run URL` for each execution.  
+- When creating a bug (like issue #31), always include this run URL in the description.  
+- Cross-check the run’s configuration (`wiki-sync.yml`, `Sync-Wiki.ps1`, `wiki-sync.json`) with the versions in the corresponding commit to understand any drift.
+
 ---
 
 ## Success Criteria
