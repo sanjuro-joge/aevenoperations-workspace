@@ -116,23 +116,9 @@ function Inject-Metadata {
     $metadata = $metadata -replace '\{source_path\}', $SourcePath
     $metadata = $metadata -replace '\{sync_date\}', $syncDate
     
-    # Find the first heading and insert metadata after it
-    if ($Content -match '(?m)^(#\s+.+)$') {
-        $heading = $Matches[1]
-        $pattern = [regex]::Escape($heading)
-        $match = [regex]::Match($Content, $pattern)
-        
-        if ($match.Success) {
-            # Insert metadata after the first heading only
-            $before = $Content.Substring(0, $match.Index + $match.Length)
-            $after = $Content.Substring($match.Index + $match.Length)
-            $Content = $before + "`n`n" + $metadata + $after
-        }
-    }
-    else {
-        # No heading found, prepend metadata
-        $Content = "$metadata`n$Content"
-    }
+    # Append metadata at the bottom with separator
+    $separator = "`n`n---`n`n"
+    $Content = $Content.TrimEnd() + $separator + $metadata
     
     return $Content
 }
