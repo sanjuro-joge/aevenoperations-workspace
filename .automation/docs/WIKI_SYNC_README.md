@@ -1,6 +1,6 @@
 # Wiki Sync Automation - README
 
-**Version**: 1.0  
+**Version**: 1.1  
 **Issue**: [#11 - Phase 4 Automation](https://github.com/aevenoperation/ai-control-plane-workspace/issues/11)  
 **Requirements**: TA-AUTO-001, TA-AUTO-002
 
@@ -8,7 +8,9 @@
 
 ## Overview
 
-The Wiki Sync automation provides a safe, configuration-driven way to synchronize documentation from the main repository to the GitHub Wiki. This implements Phase 2 (Script) of the Wiki Sync Automation project.
+The Wiki Sync automation provides a safe, configuration-driven way to synchronize documentation from the main repository to the GitHub Wiki. This implements Phase 2 (Script) and Phase 3 (Workflow) of the Wiki Sync Automation project.
+
+**🆕 Phase 3**: GitHub Actions workflow now available for automated syncing via UI!
 
 ### Key Features
 
@@ -23,7 +25,21 @@ The Wiki Sync automation provides a safe, configuration-driven way to synchroniz
 
 ## Quick Start
 
-### Prerequisites
+### Option 1: GitHub Actions Workflow (Recommended)
+
+**Easiest method** - no local setup required!
+
+1. Go to **Actions** tab in GitHub
+2. Select **"Wiki Sync Automation"** workflow  
+3. Click **"Run workflow"**
+4. Keep `dry_run = true` for preview
+5. Review logs, then re-run with `dry_run = false` to apply
+
+### Option 2: Local Script Execution
+
+**For development and testing**
+
+#### Prerequisites
 
 1. **PowerShell 7+**: Script requires PowerShell Core
 2. **Wiki Repository**: Clone the wiki repository locally
@@ -33,7 +49,7 @@ The Wiki Sync automation provides a safe, configuration-driven way to synchroniz
 git clone https://github.com/aevenoperation/ai-control-plane-workspace.wiki.git wiki
 ```
 
-### Basic Usage
+#### Basic Usage
 
 ```powershell
 # Navigate to repository root
@@ -153,7 +169,53 @@ Location: `.automation/configs/wiki-sync.json`
 
 ## Workflow
 
-### Standard Sync Process
+### GitHub Actions Workflow (Recommended)
+
+**Phase 3** introduces automated workflow via GitHub Actions.
+
+**Location**: `.github/workflows/wiki-sync.yml`
+
+#### Usage
+
+1. **Navigate to Actions tab** in GitHub repository
+2. **Select "Wiki Sync Automation"** workflow
+3. **Click "Run workflow"** dropdown
+4. **Choose mode**:
+   - ✅ `dry_run = true` (default): Preview changes only
+   - ⚠️ `dry_run = false`: Apply and commit changes
+5. **Review logs** in the workflow run
+
+#### Features
+- ✅ **Automatic checkout**: Both main repo and wiki repo
+- ✅ **Conditional commits**: Only commits when changes exist
+- ✅ **Clear logs**: Shows exactly what will be/was changed
+- ✅ **Safe defaults**: Dry-run mode enabled by default
+- ✅ **No manual git operations**: Workflow handles all git commands
+
+#### Example Workflow Run
+
+**Dry-Run Mode** (default):
+```
+🔍 DRY RUN MODE - Preview changes only
+✓ Found 3 enabled mappings
+✓ Would sync: Getting-Started/Quick-Start-Guide.md
+✓ Would sync: Architecture/System-Overview.md
+✓ Would sync: Operations/Runbooks/Failure-Detection.md
+ℹ️  This was a preview run. No changes were made.
+```
+
+**Sync Mode** (dry_run=false):
+```
+📝 SYNC MODE - Applying changes to wiki
+✓ Synced: Getting-Started/Quick-Start-Guide.md
+✓ Synced: Architecture/System-Overview.md
+✓ Synced: Operations/Runbooks/Failure-Detection.md
+✓ Wiki changes committed and pushed
+```
+
+### Standard Sync Process (Manual)
+
+For local development or testing, you can still run the script manually:
 
 1. **Preview Changes** (Dry-Run)
    ```powershell

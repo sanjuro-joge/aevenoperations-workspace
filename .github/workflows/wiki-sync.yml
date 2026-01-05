@@ -1,0 +1,131 @@
+name: Wiki Sync Automation
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run mode (preview changes without committing)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  sync-wiki:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout main repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      
+      - name: Checkout wiki repository
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      
+      - name: Set up Git configuration
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+      
+      - name: Set up PowerShell
+        shell: pwsh
+        run: |
+          Write-Host "PowerShell version: $($PSVersionTable.PSVersion)" -ForegroundColor Cyan
+          Write-Host "OS: $($PSVersionTable.OS)" -ForegroundColor Cyan
+      
+      - name: Run wiki sync (dry-run mode)
+        if: inputs.dry_run == true
+        shell: pwsh
+        run: |
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
+          Write-Host "DRY RUN MODE - Preview changes only" -ForegroundColor Yellow
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
+          Write-Host ""
+          
+          .\.automation\scripts\Sync-Wiki.ps1 -DryRun -Verbose
+          
+          Write-Host ""
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
+          Write-Host "Dry run completed successfully" -ForegroundColor Green
+          Write-Host "To apply changes, re-run with dry_run=false" -ForegroundColor Green
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Green
+      
+      - name: Run wiki sync (actual mode)
+        if: inputs.dry_run == false
+        shell: pwsh
+        run: |
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
+          Write-Host "SYNC MODE - Applying changes to wiki" -ForegroundColor Yellow
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Yellow
+          Write-Host ""
+          
+          try {
+            & .\.automation\scripts\Sync-Wiki.ps1 -Verbose
+            
+            if ($LASTEXITCODE -ne 0) {
+              throw "Sync-Wiki.ps1 exited with code $LASTEXITCODE."
+            }
+          }
+          catch {
+            Write-Error "Wiki sync failed in Sync-Wiki.ps1: $($_.Exception.Message)"
+            Write-Host "Wiki sync encountered an error. See the detailed logs above for more information." -ForegroundColor Red
+            exit 1
+          }
+      
+      - name: Check for wiki changes
+        if: inputs.dry_run == false
+        id: check_changes
+        run: |
+          cd wiki
+          if git diff --quiet && git diff --cached --quiet; then
+            echo "has_changes=false" >> $GITHUB_OUTPUT
+            echo "No changes detected in wiki"
+          else
+            echo "has_changes=true" >> $GITHUB_OUTPUT
+            echo "Changes detected in wiki:"
+            git status --short
+          fi
+      
+      - name: Commit and push wiki changes
+        if: inputs.dry_run == false && steps.check_changes.outputs.has_changes == 'true'
+        run: |
+          cd wiki
+          git add -A
+          git commit -m "docs: sync from main repository (automated)
+
+          Synced by GitHub Actions workflow
+          Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          Triggered by: @${{ github.actor }}"
+          git push
+      
+      - name: Summary
+        if: always()
+        shell: pwsh
+        run: |
+          Write-Host ""
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
+          Write-Host "Wiki Sync Summary" -ForegroundColor Cyan
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━" -ForegroundColor Cyan
+          Write-Host ""
+          Write-Host "  Mode: ${{ inputs.dry_run && 'DRY RUN' || 'SYNC' }}" -ForegroundColor White
+          Write-Host "  Status: ${{ job.status }}" -ForegroundColor White
+          Write-Host "  Triggered by: @${{ github.actor }}" -ForegroundColor White
+          Write-Host ""
+          
+          if ('${{ inputs.dry_run }}' -eq 'true') {
+            Write-Host "  ℹ️  This was a preview run. No changes were made." -ForegroundColor Cyan
+            Write-Host "  ℹ️  To sync wiki, re-run with dry_run=false" -ForegroundColor Cyan
+          } elseif ('${{ inputs.dry_run }}' -eq 'false' -and '${{ steps.check_changes.outputs.has_changes }}' -eq 'true') {
+            Write-Host "  ✓ Wiki changes committed and pushed" -ForegroundColor Green
+          } else {
+            Write-Host "  ℹ️  No changes needed - wiki is up to date" -ForegroundColor Cyan
+          }
+          Write-Host ""
