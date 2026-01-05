@@ -1,349 +1,245 @@
-# Workspace Setup Guide
+# Workspace Setup
 
-**Navigation**: [Home](../../Home) > [Getting-Started](../../Getting-Started) > Workspace Setup
+**Navigation**: [Home](../Home) > [Getting Started](../Getting-Started) > Workspace Setup
 
-> **Source**: Migrated from `CENTRAL_WORKSPACE_GUIDE.md`  
-> **Migration Date**: 2026-01-05
-
-## What is This Repository?
-
-**AI Control Plane Workspace** is the **centralized orchestration hub** for managing all AI Control Plane repositories and automating cross-repository processes.
-
-### Key Responsibilities
-
-✅ **Centralized Documentation** - Wiki, runbooks, guides for all repos  
-✅ **Automation & Orchestration** - Cross-repo workflows and process automation  
-✅ **Configuration Management** - Shared configs, templates, and rules  
-✅ **Repository Coordination** - Manage dependencies and synchronization  
-✅ **Team Communication** - Central source of truth for process documentation  
+Learn how to clone the central workspace and configure your local development environment.
 
 ---
 
-## Repository Structure
+## Overview
 
-### 📁 `.automation/` - Automation Hub
-Contains all automation, orchestration, and cross-repo management
-
-```
-.automation/
-├── repos.json                    # Repository inventory (source of truth)
-├── AUTOMATION_GUIDE.md           # How to use automation features
-├── workflows/                    # GitHub Actions workflows
-│   ├── sync-repos.yml           # Sync across repositories
-│   ├── validate-all.yml         # Multi-repo validation
-│   └── deploy-orchestration.yml # Orchestrated deployments
-├── scripts/                      # PowerShell/Bash automation scripts
-│   ├── sync-documentation.ps1
-│   ├── validate-repos.ps1
-│   └── update-dependencies.ps1
-└── configs/                      # Configuration and rules
-    ├── deployment-rules.json
-    └── validation-rules.json
-```
-
-**→ See [.automation/AUTOMATION_GUIDE.md](https://github.com/aevenoperation/ai-control-plane-workspace/blob/main/.automation/AUTOMATION_GUIDE.md) for details**
-
-### 📚 `docs/` - Centralized Documentation
-High-level documentation covering multiple repositories
-
-- Architecture and design decisions
-- Cross-repository workflows and procedures
-- Integration guides
-- Deployment runbooks
-- Troubleshooting guides
-
-### 📖 `wiki/` - Team Wiki
-Collaboratively maintained knowledge base
-
-- Getting started guides
-- FAQ and common issues
-- Team processes and standards
-- Reference materials
-- Decision logs
+This guide walks you through setting up the AI Control Plane workspace on your local development machine. You'll clone the repository, configure your environment, and validate your setup.
 
 ---
 
-## Managed Repositories
+## Prerequisites
 
-### 🔷 Core Repositories
-| Repository | Purpose | Status |
-|---|---|---|
-| [ai-control-plane](https://github.com/aevenoperation/ai-control-plane) | AI governance, multi-cloud orchestration, control plane | Active |
-| [AISolution](https://github.com/aevenoperation/AISolution) | AI solution implementation and deployment | Active |
+Before starting, ensure you have completed the [Prerequisites](Prerequisites) guide.
 
-### 🔶 Service Repositories
-| Repository | Purpose | Status |
-|---|---|---|
-| [ai-control-plane-ui](https://github.com/aevenoperation/ai-control-plane-ui) | Control plane user interface and dashboard | Active |
-| [control-plane-docs-service](https://github.com/aevenoperation/control-plane-docs-service) | Documentation conversion microservice | Active |
-
-### 🔴 Operations Repositories
-| Repository | Purpose | Status |
-|---|---|---|
-| [vmpatching](https://github.com/aevenoperation/vmpatching) | VM patching and infrastructure operations | Active |
+**Required:**
+- Git installed and configured
+- PowerShell 7+ installed
+- Azure CLI installed and authenticated
+- GitHub access configured
 
 ---
 
-## Getting Started
+## Step 1: Clone the Workspace
 
-### 1. Understand the Structure
-```bash
-# View repository metadata
-cat .automation/repos.json
-
-# Read automation guide
-cat .automation/AUTOMATION_GUIDE.md
-
-# Check centralized documentation
-ls -la docs/
-```
-
-### 2. Run Automation Scripts
-```powershell
-# Validate all repositories
-.\.automation\scripts\validate-repos.ps1 -all
-
-# Sync documentation
-.\.automation\scripts\sync-documentation.ps1
-
-# Check repository status
-.\.automation\scripts\validate-repos.ps1 -repo ai-control-plane
-```
-
-### 3. View Repository Dependencies
-```powershell
-# See which repos depend on which
-Get-Content .automation/repos.json | ConvertFrom-Json | 
-  Select-Object -ExpandProperty repositories |
-  Where-Object { $_.dependencies.Count -gt 0 }
-```
-
----
-
-## Key Workflows
-
-### 📦 Synchronization Workflow
-Keeps configurations, templates, and documentation in sync
-
-```
-Central Workspace → ai-control-plane
-                  → ai-control-plane-ui
-                  → AISolution
-                  → vmpatching
-                  → control-plane-docs-service
-```
-
-**Runs**: Daily at 2 AM UTC  
-**Triggers**: On demand via GitHub Actions  
-**Output**: Synced files in each repository
-
-### ✅ Validation Workflow
-Ensures consistency and compliance across all repos
-
-```
-Validate ai-control-plane
-    ↓ (dependencies: none)
-Validate AISolution
-    ↓ (depends on: ai-control-plane)
-Validate ai-control-plane-ui
-    ↓ (depends on: ai-control-plane)
-Validate control-plane-docs-service
-Validate vmpatching
-```
-
-### 🚀 Deployment Orchestration Workflow
-Orchestrates deployments respecting dependencies
-
-```
-Deploy ai-control-plane (no deps) →
-    ↓
-Deploy AISolution (depends on control-plane) →
-    ↓
-Deploy ai-control-plane-ui (depends on control-plane)
-```
-
----
-
-## Using repos.json
-
-The `repos.json` file is the **single source of truth** for all repository information.
-
-### Key Features
-
-1. **Repository Inventory** - Lists all repos and their metadata
-2. **Dependency Tracking** - Defines which repos depend on which
-3. **Automation Configuration** - Specifies which workflows are enabled
-4. **Purpose Tracking** - Documents what each repo is responsible for
-
-### Example Usage
-
-```powershell
-# Load repository data
-$repos = Get-Content .automation/repos.json | ConvertFrom-Json
-
-# Find all repositories with automation enabled
-$repos.repositories | Where-Object { $_.automation.enabled }
-
-# Find dependencies for a specific repo
-$repos.repositories | 
-  Where-Object { $_.id -eq "AISolution" } | 
-  Select-Object -ExpandProperty dependencies
-```
-
-**See**: [Repository Manifest Reference](../../Reference/Repository-Manifest) for detailed schema documentation
-
----
-
-## Automation & Orchestration
-
-### Available Scripts
-
-| Script | Purpose | Frequency |
-|--------|---------|-----------|
-| `sync-documentation.ps1` | Sync docs across repos | Daily |
-| `validate-repos.ps1` | Validate all repos | On push |
-| `update-dependencies.ps1` | Update shared dependencies | Weekly |
-| `manage-secrets.ps1` | Manage GitHub secrets | On demand |
-
-### GitHub Actions Workflows
-
-All workflows automatically:
-- ✅ Validate changes
-- ✅ Check dependencies
-- ✅ Run cross-repo tests
-- ✅ Sync configurations
-- ✅ Update documentation
-
-### Manual Triggers
+### Clone the Repository
 
 ```bash
-# Via GitHub CLI
-gh workflow run sync-repos.yml
-gh workflow run validate-all.yml
-gh workflow run deploy-orchestration.yml
+# Clone the central workspace
+git clone https://github.com/aevenoperation/ai-control-plane-workspace.git
 
-# View workflow status
-gh workflow list
-gh run list
+# Navigate to the workspace
+cd ai-control-plane-workspace
 ```
 
-**See**: [Automation Framework](../../Operations/Automation-Framework) for complete automation documentation
+### Verify Clone
+
+```bash
+# Check repository structure
+ls -la
+
+# Expected directories:
+# .automation/    - Automation scripts and workflows
+# docs/           - Documentation
+# wiki/           - Wiki content
+# scripts/        - Utility scripts
+```
 
 ---
 
-## Contributing
+## Step 2: Configure Environment
 
-### Adding a New Repository
+### Set Environment Variables
 
-1. **Update repos.json**
-   ```json
-   {
-     "id": "new-repo",
-     "name": "New Repository",
-     "type": "service|core|operations",
-     "dependencies": ["ai-control-plane"],
-     "automation": { "enabled": true }
-   }
-   ```
+```powershell
+# Set Azure subscription (replace with your subscription ID)
+$env:AZURE_SUBSCRIPTION_ID = "your-subscription-id"
+$env:AZURE_TENANT_ID = "your-tenant-id"
 
-2. **Update synchronization rules** in `.automation/scripts/sync-documentation.ps1`
+# Set GitHub token (optional, for API calls)
+$env:GITHUB_TOKEN = "your-github-token"
+```
 
-3. **Add validation rules** in `.automation/configs/validation-rules.json`
+### Configure Git
 
-4. **Create GitHub Actions workflow** if needed
+```bash
+# Set your Git identity
+git config user.name "Your Name"
+git config user.email "your.email@example.com"
 
-5. **Document in this guide**
-
-### Modifying Automation
-
-1. Edit workflows in `.automation/workflows/`
-2. Test locally with `act` or in a feature branch
-3. Update documentation
-4. Create pull request with changes
-
-### Updating Documentation
-
-1. Add content to `docs/` or `wiki/`
-2. Update indices and cross-references
-3. Link from individual repository READMEs
-4. Keep synchronized with automation
+# Set default branch name
+git config init.defaultBranch main
+```
 
 ---
 
-## Best Practices
+## Step 3: Install Automation Tools
 
-### 1. Keep repos.json Updated
-- Add new repos immediately
-- Update dependencies when they change
-- Document the purpose of each repo
+### PowerShell Modules
 
-### 2. Use Centralized Configuration
-- Define shared configs here
-- Reference them from individual repos
-- Avoid duplication
+```powershell
+# Install required PowerShell modules
+Install-Module -Name Az -Scope CurrentUser -Force
+Install-Module -Name Microsoft.Graph -Scope CurrentUser -Force
 
-### 3. Document Everything
-- Explain automation workflows
-- Keep runbooks current
-- Link to related documentation
+# Verify installation
+Get-Module -Name Az -ListAvailable
+```
 
-### 4. Test Automation
-- Validate scripts before merging
-- Use dry-run mode when available
-- Test in staging first
+### Additional Tools
 
-### 5. Communicate Changes
-- Update this guide when structure changes
-- Notify team of new workflows
-- Document breaking changes
+```bash
+# Install Azure CLI (if not already installed)
+# Windows: Download from https://aka.ms/installazurecliwindows
+# Linux: curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
+# macOS: brew install azure-cli
+
+# Verify Azure CLI
+az --version
+```
 
 ---
 
-## Support & Troubleshooting
+## Step 4: Authenticate
+
+### Azure Authentication
+
+```bash
+# Login to Azure
+az login
+
+# Set default subscription
+az account set --subscription "your-subscription-id"
+
+# Verify authentication
+az account show
+```
+
+### GitHub Authentication
+
+```bash
+# Login to GitHub CLI (optional)
+gh auth login
+
+# Verify authentication
+gh auth status
+```
+
+---
+
+## Step 5: Validate Setup
+
+### Run Validation Script
+
+```powershell
+# Navigate to automation directory
+cd .automation
+
+# Run setup validation
+.\scripts\validate-setup.ps1
+
+# Expected output:
+# ✅ Git installed and configured
+# ✅ PowerShell 7+ detected
+# ✅ Azure CLI installed and authenticated
+# ✅ Required modules installed
+# ✅ Workspace structure valid
+```
+
+### Test Repository Access
+
+```powershell
+# Validate all managed repositories
+.\scripts\validate-repos.ps1 -all
+
+# Expected: Validation passes for all repositories
+```
+
+---
+
+## Step 6: Explore the Workspace
+
+### Key Directories
+
+```
+ai-control-plane-workspace/
+├── .automation/           # Automation scripts and workflows
+│   ├── scripts/          # PowerShell automation scripts
+│   ├── workflows/        # GitHub Actions workflows
+│   └── configs/          # Configuration files
+├── docs/                 # Documentation
+│   ├── architecture/     # Architecture documentation
+│   ├── operations/       # Operations guides
+│   └── wiki-planning/    # Wiki planning documents
+├── wiki/                 # Wiki content
+│   ├── Overview/         # Overview section
+│   ├── Getting-Started/  # Getting Started section
+│   └── ...               # Other sections
+└── scripts/              # Utility scripts
+```
+
+### Key Files
+
+- **repos.json** - Repository manifest (source of truth)
+- **README.md** - Workspace overview
+- **CONTRIBUTING.md** - Contribution guidelines
+
+---
+
+## Troubleshooting
 
 ### Common Issues
 
-**Q: How do I run automation manually?**  
-A: Use `gh workflow run <workflow-name>` or trigger via GitHub UI
+**Issue**: PowerShell script execution blocked  
+**Solution**: 
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+```
 
-**Q: How do I sync a specific repository?**  
-A: Edit `sync-rules.json` and run `sync-documentation.ps1 -repo <id>`
+**Issue**: Azure authentication fails  
+**Solution**:
+```bash
+az login --use-device-code
+az account list --output table
+az account set --subscription "your-subscription-id"
+```
 
-**Q: Where do I find logs?**  
-A: Check GitHub Actions "Run details" tab for workflow logs
+**Issue**: Git clone fails with authentication error  
+**Solution**:
+```bash
+# Use HTTPS with token
+git clone https://github.com/aevenoperation/ai-control-plane-workspace.git
 
-**Q: How do I add a new automation task?**  
-A: See [Automation Framework](../../Operations/Automation-Framework) - "Adding New Workflows" section
-
-### Getting Help
-
-1. Check documentation in `docs/` folder
-2. Review `.automation/AUTOMATION_GUIDE.md`
-3. Look at existing GitHub Actions workflows
-4. Check repository-specific README files
-5. Visit the [Team Wiki](../../Home)
+# Or configure SSH key
+gh auth login
+```
 
 ---
 
 ## Next Steps
 
-1. ✅ Read [Automation Guide](https://github.com/aevenoperation/ai-control-plane-workspace/blob/main/.automation/AUTOMATION_GUIDE.md)
-2. ✅ Review [Repository Manifest](../../Reference/Repository-Manifest)
-3. ✅ Explore `docs/` folder
-4. ✅ Check GitHub Actions workflows
-5. ✅ Run validation: `.\.automation\scripts\validate-repos.ps1 -all`
+After completing workspace setup:
+
+1. ✅ Read [Common Workflows](Common-Workflows) - Daily development tasks
+2. ✅ Try [Quick Start Guide](Quick-Start-Guide) - Run your first validation
+3. ✅ Review [Architecture Overview](../Architecture/System-Overview) - Understand the system
+4. ✅ Check [Contribution Guide](../Governance/Contribution-Guide) - Learn how to contribute
 
 ---
 
 ## See Also
 
-- [Quick Start Guide](Quick-Start-Guide) - Getting started with the platform
-- [Automation Framework](../../Operations/Automation-Framework) - Complete automation docs
-- [Repository Manifest](../../Reference/Repository-Manifest) - Configuration reference
-- [Contribution Guide](../../Governance/Contribution-Guide) - How to contribute
+- [Prerequisites](Prerequisites) - Required tools and access
+- [Quick Start Guide](Quick-Start-Guide) - Get started quickly
+- [Common Workflows](Common-Workflows) - Development workflows
+- [Troubleshooting](../Operations/Troubleshooting) - Solve common issues
 
 ---
 
-**Last Updated**: 2026-01-05  
-**Owner**: Platform Team  
-**Maintained By**: Workspace Administrators
+**Last Updated**: January 5, 2026  
+**Section Owner**: DevOps Team  
+**Review Cycle**: Quarterly
