@@ -27,8 +27,8 @@ jobs:
         with:
           repository: ${{ github.repository }}.wiki
           path: wiki
-          fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
       
       - name: Set up Git configuration
         run: |
