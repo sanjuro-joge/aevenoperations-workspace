@@ -198,20 +198,26 @@ See [docs/REPOSITORY_GUIDELINES.md](docs/REPOSITORY_GUIDELINES.md) for detailed 
 
 ## 📖 Documentation
 
-### Core Documentation
-- [**CENTRAL_WORKSPACE_GUIDE.md**](CENTRAL_WORKSPACE_GUIDE.md) - Overview and structure
-- [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) - System design
-- [**docs/REPOSITORY_GUIDELINES.md**](docs/REPOSITORY_GUIDELINES.md) - How repos work together
-- [**docs/GETTING_STARTED.md**](docs/GETTING_STARTED.md) - Step-by-step guides
+### Team Wiki (Primary Knowledge Base)
+🌐 **[Visit the Team Wiki](https://github.com/aevenoperation/ai-control-plane-workspace/wiki)** - Collaborative knowledge hub
+
+**Quick Links:**
+- [Platform Vision](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Overview/Platform-Vision) - Strategic objectives and roadmap
+- [Quick Start Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Quick-Start-Guide) - Get up and running in 5 minutes
+- [System Architecture](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/System-Overview) - Platform design and components
+- [Operations Runbooks](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations) - Troubleshooting and procedures
+- [Governance & Policies](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance) - Standards and contribution guidelines
+
+### Core Documentation (Versioned)
+- [**CENTRAL_WORKSPACE_GUIDE.md**](CENTRAL_WORKSPACE_GUIDE.md) - Workspace overview and structure
+- [**docs/ARCHITECTURE.md**](docs/ARCHITECTURE.md) - Detailed multi-repo system design
+- [**docs/REPOSITORY_GUIDELINES.md**](docs/REPOSITORY_GUIDELINES.md) - Repository coordination and dependencies
+- [**docs/GETTING_STARTED.md**](docs/GETTING_STARTED.md) - Automation step-by-step guides
 
 ### Automation Documentation
 - [**.automation/AUTOMATION_GUIDE.md**](.automation/AUTOMATION_GUIDE.md) - Automation detailed guide
 - [**.automation/repos.json**](.automation/repos.json) - Repository manifest (source of truth)
 - [**.automation/configs/**](.automation/configs/) - Configuration files
-
-### Team Wiki
-- [**wiki/HOME.md**](wiki/HOME.md) - Team wiki home page
-- FAQ, glossary, and team resources
 
 ---
 

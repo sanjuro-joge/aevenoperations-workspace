@@ -1,5 +1,8 @@
 # AI Control Plane - Getting Started with Automation
 
+> **Also available**: [Quick Start Guide (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Getting-Started/Quick-Start-Guide) - 5-minute quick start  
+> **Note**: This document provides detailed automation guides. For a quick overview, see the wiki version.
+
 ## Quick Start
 
 ### 1. Understand the Structure

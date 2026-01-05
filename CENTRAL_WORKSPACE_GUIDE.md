@@ -1,5 +1,7 @@
 # AI Control Plane Workspace - Central Hub Guide
 
+> **Quick Links**: [Team Wiki](https://github.com/aevenoperation/ai-control-plane-workspace/wiki) | [Documentation Index](DOCUMENTATION_INDEX.md) | [Contributing](CONTRIBUTING.md)
+
 ## What is This Repository?
 
 **AI Control Plane Workspace** is the **centralized orchestration hub** for managing all AI Control Plane repositories and automating cross-repository processes.

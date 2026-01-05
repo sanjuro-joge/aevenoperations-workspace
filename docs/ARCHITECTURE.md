@@ -1,5 +1,8 @@
 # AI Control Plane - Centralized Architecture
 
+> **Also available**: [System Architecture (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/System-Overview) - High-level overview  
+> **Note**: This document provides detailed multi-repository architecture. For operational overview, see the wiki version.
+
 ## System Overview
 
 The AI Control Plane is organized as a **multi-repository ecosystem** with centralized governance and automation:
