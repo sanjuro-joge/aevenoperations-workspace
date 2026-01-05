@@ -101,6 +101,44 @@ function Get-SyncDate {
     return Get-Date -Format "yyyy-MM-dd"
 }
 
+function Remove-SourceMetadata {
+    param([string]$Content)
+    
+    # Remove metadata blocks after the heading (lines starting with > at the top of file)
+    # Pattern: After first heading, remove all consecutive blockquote lines
+    $lines = $Content -split "`n"
+    $result = @()
+    $inMetadataBlock = $false
+    $foundHeading = $false
+    
+    foreach ($line in $lines) {
+        # Check if this is a heading line
+        if ($line -match '^#\s+') {
+            $foundHeading = $true
+            $result += $line
+            $inMetadataBlock = $true  # Next blockquotes after heading are metadata
+            continue
+        }
+        
+        # If we found a heading and this is a blockquote or empty line, skip it (metadata)
+        if ($foundHeading -and $inMetadataBlock) {
+            if ($line -match '^\s*>\s*' -or $line -match '^\s*$') {
+                continue  # Skip metadata and empty lines
+            }
+            else {
+                # Non-blockquote line found, metadata block ended
+                $inMetadataBlock = $false
+                $result += $line
+            }
+        }
+        else {
+            $result += $line
+        }
+    }
+    
+    return ($result -join "`n").Trim() + "`n"
+}
+
 function Inject-Metadata {
     param(
         [string]$Content,
@@ -233,9 +271,18 @@ try {
             continue
         }
         
+        # Remove source metadata (review dates, template notes, etc.)
+        Write-Step "Removing source metadata..."
+        $originalLength = $content.Length
+        $content = Remove-SourceMetadata -Content $content
+        $removedChars = $originalLength - $content.Length
+        if ($removedChars -gt 0) {
+            Write-Success "Source metadata removed (-$removedChars characters)"
+        }
+        
         # Inject metadata if enabled
         if ($config.sync_metadata.inject_metadata -and $map.metadata_injection.enabled) {
-            Write-Step "Injecting metadata..."
+            Write-Step "Injecting sync metadata..."
             
             $originalLength = $content.Length
             $content = Inject-Metadata -Content $content `
@@ -244,7 +291,7 @@ try {
                 -Template $config.sync_metadata.metadata_template
             
             $addedChars = $content.Length - $originalLength
-            Write-Success "Metadata injected (+$addedChars characters)"
+            Write-Success "Sync metadata injected (+$addedChars characters)"
         }
         
         # Dry run mode
