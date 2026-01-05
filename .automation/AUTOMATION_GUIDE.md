@@ -25,13 +25,15 @@ The AI Control Plane Workspace serves as the **central hub** for:
 │   └── scheduled-tasks/      # Scheduled maintenance tasks
 ├── scripts/                   # Automation scripts
 │   ├── sync-documentation.ps1
+│   ├── Sync-Wiki.ps1          # Wiki synchronization (NEW)
 │   ├── validate-repos.ps1
 │   ├── update-dependencies.ps1
 │   └── manage-secrets.ps1
 └── configs/                   # Configuration files
     ├── deployment-rules.json
     ├── validation-rules.json
-    └── sync-rules.json
+    ├── sync-rules.json
+    └── wiki-sync.json          # Wiki sync mappings (NEW)
 ```
 
 ## Key Automation Tasks
@@ -47,7 +49,53 @@ The AI Control Plane Workspace serves as the **central hub** for:
 .\scripts\update-dependencies.ps1 -repos ai-control-plane,ai-control-plane-ui
 ```
 
-### 2. Validation & Testing
+### 2. Wiki Synchronization
+**Purpose**: Sync documentation from repository to GitHub Wiki
+
+```powershell
+# Preview changes without writing files (dry-run mode)
+.\scripts\Sync-Wiki.ps1 -DryRun
+
+# Sync all enabled mappings to wiki
+.\scripts\Sync-Wiki.ps1
+
+# Sync specific mapping only
+.\scripts\Sync-Wiki.ps1 -Mapping getting-started
+
+# Use custom configuration
+.\scripts\Sync-Wiki.ps1 -ConfigPath custom-wiki-sync.json -DryRun
+
+# Specify custom wiki path
+.\scripts\Sync-Wiki.ps1 -WikiPath ../ai-control-plane-workspace.wiki
+```
+
+**Features**:
+- Configuration-driven mappings (`.automation/configs/wiki-sync.json`)
+- Metadata injection with source tracking and sync date
+- Dry-run mode for safe preview
+- Selective sync by mapping ID
+- Automatic directory creation
+
+**Configuration Example** (`wiki-sync.json`):
+```json
+{
+  "mappings": [
+    {
+      "id": "getting-started",
+      "enabled": true,
+      "source": "docs/GETTING_STARTED.md",
+      "destination": "Getting-Started/Quick-Start-Guide.md",
+      "type": "mirror",
+      "metadata_injection": {
+        "enabled": true,
+        "position": "top"
+      }
+    }
+  ]
+}
+```
+
+### 3. Validation & Testing
 **Purpose**: Ensure consistency and compliance across repositories
 
 ```powershell
@@ -58,14 +106,14 @@ The AI Control Plane Workspace serves as the **central hub** for:
 .\scripts\validate-repos.ps1 -repo ai-control-plane
 ```
 
-### 3. Automated Deployments
+### 4. Automated Deployments
 **Purpose**: Orchestrate deployments across dependent repositories
 
 - Triggered by workflow in `workflows/deploy-orchestration/`
 - Respects dependency order defined in `repos.json`
 - Validates each stage before proceeding
 
-### 4. Scheduled Maintenance
+### 5. Scheduled Maintenance
 **Purpose**: Regular updates, cleanups, and health checks
 
 - Daily: Documentation sync, validation checks

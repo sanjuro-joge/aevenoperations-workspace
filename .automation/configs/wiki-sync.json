@@ -1,0 +1,66 @@
+{
+  "$schema": "wiki-sync-schema.json",
+  "version": "1.0",
+  "description": "Configuration for docs to wiki synchronization automation",
+  "sync_metadata": {
+    "inject_metadata": true,
+    "metadata_template": "> **Source**: This content is mirrored from [{source_file}](../blob/main/{source_path})\n> **Last Synced**: {sync_date}\n\n"
+  },
+  "mappings": [
+    {
+      "id": "getting-started",
+      "enabled": true,
+      "description": "Sync Getting Started guide to wiki",
+      "source": "docs/GETTING_STARTED.md",
+      "destination": "Getting-Started/Quick-Start-Guide.md",
+      "type": "mirror",
+      "metadata_injection": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "architecture",
+      "enabled": true,
+      "description": "Sync Architecture overview to wiki",
+      "source": "docs/ARCHITECTURE.md",
+      "destination": "Architecture/System-Overview.md",
+      "type": "mirror",
+      "metadata_injection": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "failure-detection",
+      "enabled": true,
+      "description": "Sync Failure Detection runbook to wiki",
+      "source": ".automation/docs/FAILURE_DETECTION_IMPLEMENTATION.md",
+      "destination": "Operations/Runbooks/Failure-Detection.md",
+      "type": "migrate",
+      "metadata_injection": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "contributing",
+      "enabled": false,
+      "description": "Sync Contributing guide to wiki (disabled for testing)",
+      "source": "CONTRIBUTING.md",
+      "destination": "Governance/Contribution-Guide.md",
+      "type": "mirror",
+      "metadata_injection": {
+        "enabled": true
+      }
+    },
+    {
+      "id": "security",
+      "enabled": false,
+      "description": "Sync Security policy to wiki (disabled for testing)",
+      "source": "SECURITY.md",
+      "destination": "Governance/Security-Policy.md",
+      "type": "mirror",
+      "metadata_injection": {
+        "enabled": true
+      }
+    }
+  ]
+}
