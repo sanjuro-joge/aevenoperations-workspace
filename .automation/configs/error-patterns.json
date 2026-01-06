@@ -1,0 +1,732 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Error pattern library for workflow failure analysis with confidence scoring",
+  "version": "1.0.0",
+  "last_updated": "2026-01-05",
+  "categories": {
+    "workflow": "Workflow configuration issues",
+    "execution": "Script or command execution failures",
+    "infrastructure": "Cloud infrastructure and API issues",
+    "timeout": "Timeout and performance issues",
+    "dependency": "Package and dependency issues",
+    "environment": "Environment configuration issues"
+  },
+  "patterns": {
+    "terraform": [
+      {
+        "id": "tf_invalid_resource_type",
+        "pattern": "Error: Invalid resource type",
+        "category": "execution",
+        "component": "terraform",
+        "confidence": 95,
+        "description": "Invalid or unknown Terraform resource type specified",
+        "recommendation": "Verify the resource type name in the Terraform documentation for the provider version being used",
+        "documentation": "https://registry.terraform.io/browse/providers"
+      },
+      {
+        "id": "tf_provider_not_found",
+        "pattern": "Error: Provider .* not found",
+        "category": "dependency",
+        "component": "terraform",
+        "confidence": 90,
+        "description": "Terraform provider is not installed or not found in registry",
+        "recommendation": "Run 'terraform init' to install providers, or check provider source in versions.tf",
+        "documentation": "https://developer.hashicorp.com/terraform/language/providers/requirements"
+      },
+      {
+        "id": "tf_state_lock_timeout",
+        "pattern": "Error: Error acquiring the state lock|Error locking state",
+        "category": "timeout",
+        "component": "terraform",
+        "confidence": 85,
+        "description": "Another process has locked the Terraform state",
+        "recommendation": "Wait for the other operation to complete, or use 'terraform force-unlock' if the lock is stale",
+        "documentation": "https://developer.hashicorp.com/terraform/language/state/locking"
+      },
+      {
+        "id": "tf_invalid_syntax",
+        "pattern": "Error: Invalid expression|Error: Argument or block definition required|Error: Unsupported block type",
+        "category": "execution",
+        "component": "terraform",
+        "confidence": 92,
+        "description": "Terraform configuration contains syntax errors",
+        "recommendation": "Run 'terraform fmt -check' and 'terraform validate' locally to identify syntax issues",
+        "documentation": "https://developer.hashicorp.com/terraform/language/syntax"
+      },
+      {
+        "id": "tf_module_not_found",
+        "pattern": "Error: Module not found|Error: Module not installed",
+        "category": "dependency",
+        "component": "terraform",
+        "confidence": 88,
+        "description": "Terraform module is not installed or path is incorrect",
+        "recommendation": "Run 'terraform init' to install modules, or verify the module source path",
+        "documentation": "https://developer.hashicorp.com/terraform/language/modules"
+      },
+      {
+        "id": "tf_provider_version_conflict",
+        "pattern": "Error: Failed to query available provider packages|Error: Incompatible provider version",
+        "category": "dependency",
+        "component": "terraform",
+        "confidence": 87,
+        "description": "Provider version constraints conflict or cannot be satisfied",
+        "recommendation": "Review and update provider version constraints in versions.tf or required_providers blocks",
+        "documentation": "https://developer.hashicorp.com/terraform/language/providers/requirements#version-constraints"
+      },
+      {
+        "id": "tf_resource_already_exists",
+        "pattern": "Error: A resource with the ID .* already exists|already exists in",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 85,
+        "description": "Resource already exists in cloud provider",
+        "recommendation": "Import the existing resource with 'terraform import' or remove it from configuration if not needed",
+        "documentation": "https://developer.hashicorp.com/terraform/cli/import"
+      },
+      {
+        "id": "tf_authentication_failure",
+        "pattern": "Error: Failed to get existing workspaces|Error: Error retrieving.*: authentication|Error: building account:.*DefaultAzureCredential",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 90,
+        "description": "Authentication to cloud provider failed",
+        "recommendation": "Verify cloud credentials, service principal, or managed identity configuration. Check if credentials have expired.",
+        "documentation": "https://registry.terraform.io/providers/hashicorp/azurerm/latest/docs/guides/service_principal_client_secret"
+      },
+      {
+        "id": "tf_api_rate_limit",
+        "pattern": "Error: rate limit exceeded|Error: Too Many Requests|status code: 429",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 85,
+        "description": "Cloud provider API rate limit exceeded",
+        "recommendation": "Reduce parallelism with '-parallelism=N' flag or wait before retrying. Consider using resource throttling.",
+        "documentation": "https://developer.hashicorp.com/terraform/cli/commands/apply#parallelism-n"
+      },
+      {
+        "id": "tf_insufficient_permissions",
+        "pattern": "Error: Authorization failed|Error: Insufficient permissions|Error: Access denied|Error: Permission denied",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 88,
+        "description": "Service principal or identity lacks required permissions",
+        "recommendation": "Review and grant necessary RBAC roles or IAM permissions to the service principal",
+        "documentation": "https://learn.microsoft.com/en-us/azure/role-based-access-control/built-in-roles"
+      },
+      {
+        "id": "tf_backend_initialization",
+        "pattern": "Error: Failed to get existing workspaces|Error: Error loading state|Backend initialization required",
+        "category": "execution",
+        "component": "terraform",
+        "confidence": 82,
+        "description": "Terraform backend is not initialized or misconfigured",
+        "recommendation": "Run 'terraform init' or verify backend configuration in backend.tf",
+        "documentation": "https://developer.hashicorp.com/terraform/language/settings/backends/configuration"
+      },
+      {
+        "id": "tf_quota_exceeded",
+        "pattern": "Error: Quota exceeded|Error: Limit exceeded|QuotaExceeded",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 86,
+        "description": "Cloud provider quota or limit exceeded",
+        "recommendation": "Request quota increase from cloud provider or clean up unused resources",
+        "documentation": "https://learn.microsoft.com/en-us/azure/quotas/quotas-overview"
+      },
+      {
+        "id": "tf_region_unavailable",
+        "pattern": "Error: The specified location .* is not available|Error: Region .* is invalid",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 84,
+        "description": "Cloud region is unavailable or invalid",
+        "recommendation": "Verify the region name and availability for your subscription",
+        "documentation": "https://azure.microsoft.com/en-us/explore/global-infrastructure/products-by-region/"
+      },
+      {
+        "id": "tf_dependency_cycle",
+        "pattern": "Error: Cycle: |Error: Cycle in resource dependencies",
+        "category": "execution",
+        "component": "terraform",
+        "confidence": 90,
+        "description": "Circular dependency detected in Terraform resources",
+        "recommendation": "Review resource dependencies and break the circular reference using depends_on or refactoring",
+        "documentation": "https://developer.hashicorp.com/terraform/language/resources/behavior#resource-dependencies"
+      },
+      {
+        "id": "tf_service_outage",
+        "pattern": "Error: Service Unavailable|Error: 503 Service Unavailable|Error: Gateway Timeout",
+        "category": "infrastructure",
+        "component": "terraform",
+        "confidence": 75,
+        "description": "Cloud provider service is experiencing an outage",
+        "recommendation": "Check cloud provider status page and retry after service is restored",
+        "documentation": "https://status.azure.com/"
+      }
+    ],
+    "dotnet": [
+      {
+        "id": "dotnet_compilation_error",
+        "pattern": "CS\\d{4}:",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 95,
+        "description": ".NET compilation error",
+        "recommendation": "Review the compiler error message and fix the code syntax or logic issue",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/compiler-messages/"
+      },
+      {
+        "id": "dotnet_nuget_restore_failure",
+        "pattern": "error NU\\d{4}:|Unable to load the service index|Failed to retrieve information about",
+        "category": "dependency",
+        "component": "dotnet",
+        "confidence": 88,
+        "description": "NuGet package restore failed",
+        "recommendation": "Check network connectivity, NuGet feed availability, or clear NuGet cache with 'dotnet nuget locals all --clear'",
+        "documentation": "https://learn.microsoft.com/en-us/nuget/consume-packages/package-restore-troubleshooting"
+      },
+      {
+        "id": "dotnet_test_failure",
+        "pattern": "Failed!  - Failed:\\s+\\d+|Test Run Failed\\.|\\d+ Error\\(s\\), \\d+ Warning\\(s\\)|Assert\\.[A-Za-z]+\\s+failed",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 90,
+        "description": "Unit or integration tests failed",
+        "recommendation": "Review test failure details and fix the failing tests or code under test",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/core/testing/"
+      },
+      {
+        "id": "dotnet_runtime_exception",
+        "pattern": "Unhandled exception\\.|System\\..*Exception:|at System\\.|at Microsoft\\.",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 85,
+        "description": ".NET runtime exception occurred",
+        "recommendation": "Review the stack trace to identify the source of the exception and add proper error handling",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/standard/exceptions/"
+      },
+      {
+        "id": "dotnet_build_error",
+        "pattern": "error MSB\\d{4}:",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 92,
+        "description": "MSBuild error during project build",
+        "recommendation": "Review the MSBuild error message and fix project configuration or dependencies",
+        "documentation": "https://learn.microsoft.com/en-us/visualstudio/msbuild/msbuild-errors"
+      },
+      {
+        "id": "dotnet_package_version_conflict",
+        "pattern": "NU1107:|Package .* is not compatible with|Version conflict detected",
+        "category": "dependency",
+        "component": "dotnet",
+        "confidence": 87,
+        "description": "NuGet package version conflict detected",
+        "recommendation": "Update package versions to resolve conflicts or add explicit version constraints",
+        "documentation": "https://learn.microsoft.com/en-us/nuget/concepts/dependency-resolution"
+      },
+      {
+        "id": "dotnet_missing_assembly",
+        "pattern": "Could not load file or assembly|FileNotFoundException: Could not load file or assembly",
+        "category": "dependency",
+        "component": "dotnet",
+        "confidence": 88,
+        "description": "Missing assembly reference or DLL not found",
+        "recommendation": "Ensure all required assemblies are referenced and available in the output directory",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/standard/assembly/"
+      },
+      {
+        "id": "dotnet_target_framework_mismatch",
+        "pattern": "error MSB3644:|does not support framework|not compatible with the project target framework",
+        "category": "dependency",
+        "component": "dotnet",
+        "confidence": 85,
+        "description": "Target framework mismatch between project and dependencies",
+        "recommendation": "Update the TargetFramework in .csproj to match dependency requirements",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/standard/frameworks"
+      },
+      {
+        "id": "dotnet_publish_failure",
+        "pattern": "Publish failed|Publishing failed|error MSB4018:",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 82,
+        "description": "dotnet publish command failed",
+        "recommendation": "Review publish configuration and ensure all dependencies are restored",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-publish"
+      },
+      {
+        "id": "dotnet_sdk_not_found",
+        "pattern": "The SDK .* specified could not be found|A compatible SDK version was not found",
+        "category": "environment",
+        "component": "dotnet",
+        "confidence": 90,
+        "description": ".NET SDK version not found or incompatible",
+        "recommendation": "Install the required .NET SDK version or update global.json",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/core/install/"
+      },
+      {
+        "id": "dotnet_memory_error",
+        "pattern": "OutOfMemoryException|Insufficient memory|GC heap exceeded",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 80,
+        "description": "Out of memory error during build or execution",
+        "recommendation": "Increase available memory or optimize memory usage in the application",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/"
+      },
+      {
+        "id": "dotnet_code_analysis_error",
+        "pattern": "CA\\d{4}:|warning CA\\d{4}:",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 75,
+        "description": "Code analysis or style rule violation",
+        "recommendation": "Fix code analysis warnings or suppress rules if intentional",
+        "documentation": "https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview"
+      },
+      {
+        "id": "dotnet_authentication_error",
+        "pattern": "Authentication failed|Unauthorized access|401 Unauthorized|403 Forbidden",
+        "category": "infrastructure",
+        "component": "dotnet",
+        "confidence": 82,
+        "description": "Authentication or authorization failure",
+        "recommendation": "Verify credentials, tokens, or service principal configuration",
+        "documentation": "https://learn.microsoft.com/en-us/azure/active-directory/develop/"
+      },
+      {
+        "id": "dotnet_database_connection",
+        "pattern": "SqlException:|Cannot open database|Login failed for user|Connection timeout expired",
+        "category": "infrastructure",
+        "component": "dotnet",
+        "confidence": 85,
+        "description": "Database connection failure",
+        "recommendation": "Verify connection string, database availability, and network connectivity",
+        "documentation": "https://learn.microsoft.com/en-us/sql/connect/ado-net/connection-strings"
+      },
+      {
+        "id": "dotnet_ef_migration_error",
+        "pattern": "ef database update failed|Migration .* failed|Unable to create migrations",
+        "category": "execution",
+        "component": "dotnet",
+        "confidence": 83,
+        "description": "Entity Framework migration failure",
+        "recommendation": "Review migration code and ensure database is accessible",
+        "documentation": "https://learn.microsoft.com/en-us/ef/core/managing-schemas/migrations/"
+      }
+    ],
+    "docker": [
+      {
+        "id": "docker_image_not_found",
+        "pattern": "pull access denied|manifest unknown|repository does not exist|Error: No such image",
+        "category": "dependency",
+        "component": "docker",
+        "confidence": 92,
+        "description": "Docker image not found in registry",
+        "recommendation": "Verify the image name and tag, ensure registry is accessible, or build the image locally",
+        "documentation": "https://docs.docker.com/engine/reference/commandline/pull/"
+      },
+      {
+        "id": "docker_build_context_error",
+        "pattern": "unable to prepare context|no such file or directory|COPY failed|COPY .* no such file",
+        "category": "execution",
+        "component": "docker",
+        "confidence": 88,
+        "description": "Docker build context error or file not found",
+        "recommendation": "Verify file paths in Dockerfile COPY/ADD commands and ensure files exist in build context",
+        "documentation": "https://docs.docker.com/engine/reference/builder/#copy"
+      },
+      {
+        "id": "docker_syntax_error",
+        "pattern": "Dockerfile parse error|unknown instruction|failed to parse",
+        "category": "execution",
+        "component": "docker",
+        "confidence": 94,
+        "description": "Dockerfile syntax error",
+        "recommendation": "Review Dockerfile syntax and fix any invalid instructions",
+        "documentation": "https://docs.docker.com/engine/reference/builder/"
+      },
+      {
+        "id": "docker_layer_cache_issue",
+        "pattern": "failed to compute cache key|cache mount .* failed",
+        "category": "execution",
+        "component": "docker",
+        "confidence": 75,
+        "description": "Docker layer caching issue",
+        "recommendation": "Clear Docker build cache with 'docker builder prune' and rebuild",
+        "documentation": "https://docs.docker.com/build/cache/"
+      },
+      {
+        "id": "docker_registry_auth",
+        "pattern": "unauthorized: authentication required|denied: requested access to the resource is denied",
+        "category": "infrastructure",
+        "component": "docker",
+        "confidence": 90,
+        "description": "Docker registry authentication failure",
+        "recommendation": "Login to registry with 'docker login' or verify registry credentials",
+        "documentation": "https://docs.docker.com/engine/reference/commandline/login/"
+      },
+      {
+        "id": "docker_disk_space",
+        "pattern": "no space left on device|insufficient space|disk quota exceeded",
+        "category": "infrastructure",
+        "component": "docker",
+        "confidence": 92,
+        "description": "Insufficient disk space for Docker operations",
+        "recommendation": "Free up disk space or clean up Docker resources with 'docker system prune'",
+        "documentation": "https://docs.docker.com/config/pruning/"
+      },
+      {
+        "id": "docker_container_startup",
+        "pattern": "container .* exited|failed to start container|container start failed",
+        "category": "execution",
+        "component": "docker",
+        "confidence": 80,
+        "description": "Container failed to start",
+        "recommendation": "Check container logs with 'docker logs' and review the startup command or entrypoint",
+        "documentation": "https://docs.docker.com/engine/reference/commandline/logs/"
+      },
+      {
+        "id": "docker_port_binding",
+        "pattern": "port is already allocated|bind: address already in use",
+        "category": "environment",
+        "component": "docker",
+        "confidence": 88,
+        "description": "Port binding conflict with existing service",
+        "recommendation": "Stop conflicting service or use a different port mapping",
+        "documentation": "https://docs.docker.com/config/containers/container-networking/"
+      },
+      {
+        "id": "docker_network_error",
+        "pattern": "network .* not found|failed to create network|network connection failed",
+        "category": "infrastructure",
+        "component": "docker",
+        "confidence": 82,
+        "description": "Docker network configuration issue",
+        "recommendation": "Create the required network or verify network configuration",
+        "documentation": "https://docs.docker.com/network/"
+      },
+      {
+        "id": "docker_build_timeout",
+        "pattern": "build timeout|context deadline exceeded during build",
+        "category": "timeout",
+        "component": "docker",
+        "confidence": 85,
+        "description": "Docker build operation timed out",
+        "recommendation": "Increase build timeout or optimize Dockerfile for faster builds",
+        "documentation": "https://docs.docker.com/build/building/best-practices/"
+      }
+    ],
+    "azure_cli": [
+      {
+        "id": "az_authentication_expired",
+        "pattern": "azure.cli.core.azclierror.AuthenticationError|Token has expired|authentication has expired",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 92,
+        "description": "Azure CLI authentication token expired",
+        "recommendation": "Re-authenticate with 'az login' or refresh service principal credentials",
+        "documentation": "https://learn.microsoft.com/en-us/cli/azure/authenticate-azure-cli"
+      },
+      {
+        "id": "az_resource_not_found",
+        "pattern": "ResourceNotFound|The Resource .* could not be found|does not exist",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 88,
+        "description": "Azure resource not found",
+        "recommendation": "Verify resource name, resource group, and subscription context",
+        "documentation": "https://learn.microsoft.com/en-us/cli/azure/manage-azure-subscriptions-azure-cli"
+      },
+      {
+        "id": "az_quota_exceeded",
+        "pattern": "QuotaExceeded|Quota limit reached|OperationNotAllowed.*quota",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 90,
+        "description": "Azure subscription quota exceeded",
+        "recommendation": "Request quota increase through Azure portal or clean up unused resources",
+        "documentation": "https://learn.microsoft.com/en-us/azure/quotas/quotas-overview"
+      },
+      {
+        "id": "az_api_throttling",
+        "pattern": "TooManyRequests|Rate limit exceeded|429|throttled",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 85,
+        "description": "Azure API rate limiting or throttling",
+        "recommendation": "Reduce request frequency or implement exponential backoff retry logic",
+        "documentation": "https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/request-limits-and-throttling"
+      },
+      {
+        "id": "az_invalid_subscription",
+        "pattern": "InvalidSubscriptionId|subscription .* was not found|subscription not found",
+        "category": "environment",
+        "component": "azure_cli",
+        "confidence": 90,
+        "description": "Invalid or inaccessible Azure subscription",
+        "recommendation": "Verify subscription ID and set correct subscription with 'az account set'",
+        "documentation": "https://learn.microsoft.com/en-us/cli/azure/manage-azure-subscriptions-azure-cli"
+      },
+      {
+        "id": "az_insufficient_permissions",
+        "pattern": "AuthorizationFailed|does not have authorization|insufficient privileges",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 88,
+        "description": "Insufficient permissions to perform Azure operation",
+        "recommendation": "Grant required RBAC role to the user or service principal",
+        "documentation": "https://learn.microsoft.com/en-us/azure/role-based-access-control/"
+      },
+      {
+        "id": "az_region_unavailable",
+        "pattern": "LocationNotAvailableForResourceType|location .* is not available|The location .* is not accepting creation",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 86,
+        "description": "Azure region unavailable for resource type",
+        "recommendation": "Choose a different Azure region or verify region availability for the resource type",
+        "documentation": "https://azure.microsoft.com/en-us/explore/global-infrastructure/products-by-region/"
+      },
+      {
+        "id": "az_service_outage",
+        "pattern": "ServiceUnavailable|503 Service Unavailable|Azure service is unavailable",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 78,
+        "description": "Azure service is experiencing an outage",
+        "recommendation": "Check Azure status page and retry after service is restored",
+        "documentation": "https://status.azure.com/"
+      },
+      {
+        "id": "az_network_connectivity",
+        "pattern": "ConnectionError|Failed to establish a new connection|Connection timed out",
+        "category": "infrastructure",
+        "component": "azure_cli",
+        "confidence": 80,
+        "description": "Network connectivity issue with Azure",
+        "recommendation": "Check internet connectivity and firewall rules",
+        "documentation": "https://learn.microsoft.com/en-us/troubleshoot/azure/virtual-machines/network-connectivity"
+      },
+      {
+        "id": "az_extension_error",
+        "pattern": "azure.cli.core.azclierror.ExtensionError|extension .* not found|Failed to load extension",
+        "category": "environment",
+        "component": "azure_cli",
+        "confidence": 84,
+        "description": "Azure CLI extension not installed or failed to load",
+        "recommendation": "Install required extension with 'az extension add --name <extension-name>'",
+        "documentation": "https://learn.microsoft.com/en-us/cli/azure/azure-cli-extensions-overview"
+      }
+    ],
+    "powershell": [
+      {
+        "id": "ps_script_error",
+        "pattern": "At line:\\d+|\\+ CategoryInfo|\\+ FullyQualifiedErrorId|ParameterBindingValidationException",
+        "category": "execution",
+        "component": "powershell",
+        "confidence": 88,
+        "description": "PowerShell script execution error",
+        "recommendation": "Review the error message and stack trace to identify and fix the script issue",
+        "documentation": "https://learn.microsoft.com/en-us/powershell/scripting/learn/deep-dives/everything-about-exceptions"
+      },
+      {
+        "id": "ps_module_not_found",
+        "pattern": "The term .* is not recognized|The specified module .* was not loaded|ModuleNotFoundError",
+        "category": "dependency",
+        "component": "powershell",
+        "confidence": 90,
+        "description": "PowerShell module or cmdlet not found",
+        "recommendation": "Install the required module with 'Install-Module' or verify module is imported",
+        "documentation": "https://learn.microsoft.com/en-us/powershell/module/powershellget/install-module"
+      },
+      {
+        "id": "ps_execution_policy",
+        "pattern": "execution of scripts is disabled|execution policy|PSSecurityException",
+        "category": "environment",
+        "component": "powershell",
+        "confidence": 92,
+        "description": "PowerShell execution policy blocking script execution",
+        "recommendation": "Set execution policy with 'Set-ExecutionPolicy RemoteSigned' or use -ExecutionPolicy Bypass",
+        "documentation": "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/set-executionpolicy"
+      },
+      {
+        "id": "ps_parameter_error",
+        "pattern": "Cannot bind parameter|Cannot process argument|Missing an argument for parameter",
+        "category": "execution",
+        "component": "powershell",
+        "confidence": 85,
+        "description": "PowerShell parameter binding error",
+        "recommendation": "Review cmdlet parameters and ensure all required parameters are provided",
+        "documentation": "https://learn.microsoft.com/en-us/powershell/scripting/learn/ps101/09-functions"
+      },
+      {
+        "id": "ps_authentication_error",
+        "pattern": "Connect-AzAccount|authentication failed|login required",
+        "category": "infrastructure",
+        "component": "powershell",
+        "confidence": 80,
+        "description": "Azure PowerShell authentication required",
+        "recommendation": "Authenticate with 'Connect-AzAccount' or verify service principal credentials",
+        "documentation": "https://learn.microsoft.com/en-us/powershell/azure/authenticate-azureps"
+      }
+    ],
+    "nodejs": [
+      {
+        "id": "npm_install_failure",
+        "pattern": "npm ERR!|npm error|npm install failed",
+        "category": "dependency",
+        "component": "nodejs",
+        "confidence": 85,
+        "description": "npm package installation failed",
+        "recommendation": "Clear npm cache with 'npm cache clean --force' and retry installation",
+        "documentation": "https://docs.npmjs.com/cli/v9/commands/npm-install"
+      },
+      {
+        "id": "npm_version_conflict",
+        "pattern": "ERESOLVE unable to resolve dependency tree|conflicting peer dependency|npm ERR! peer",
+        "category": "dependency",
+        "component": "nodejs",
+        "confidence": 88,
+        "description": "npm package version conflict",
+        "recommendation": "Update package versions to resolve conflicts or use --legacy-peer-deps flag",
+        "documentation": "https://docs.npmjs.com/cli/v9/using-npm/config#legacy-peer-deps"
+      },
+      {
+        "id": "node_module_not_found",
+        "pattern": "Cannot find module|Module not found|Error: Cannot find",
+        "category": "dependency",
+        "component": "nodejs",
+        "confidence": 90,
+        "description": "Node.js module not found",
+        "recommendation": "Run 'npm install' to install dependencies or verify module name",
+        "documentation": "https://nodejs.org/api/modules.html"
+      },
+      {
+        "id": "typescript_compilation_error",
+        "pattern": "error TS\\d{4}:|TypeScript compilation failed",
+        "category": "execution",
+        "component": "nodejs",
+        "confidence": 92,
+        "description": "TypeScript compilation error",
+        "recommendation": "Fix TypeScript syntax or type errors reported by the compiler",
+        "documentation": "https://www.typescriptlang.org/docs/handbook/compiler-options.html"
+      },
+      {
+        "id": "node_build_failure",
+        "pattern": "npm run build.*failed|Build failed|webpack.*error",
+        "category": "execution",
+        "component": "nodejs",
+        "confidence": 82,
+        "description": "Node.js build process failed",
+        "recommendation": "Review build output for specific errors and fix code or build configuration",
+        "documentation": "https://docs.npmjs.com/cli/v9/commands/npm-run-script"
+      }
+    ],
+    "python": [
+      {
+        "id": "pip_install_failure",
+        "pattern": "ERROR: Could not find a version|ERROR: No matching distribution|pip install failed",
+        "category": "dependency",
+        "component": "python",
+        "confidence": 88,
+        "description": "pip package installation failed",
+        "recommendation": "Verify package name and version, check PyPI availability, or update pip",
+        "documentation": "https://pip.pypa.io/en/stable/cli/pip_install/"
+      },
+      {
+        "id": "python_import_error",
+        "pattern": "ImportError:|ModuleNotFoundError:|No module named",
+        "category": "dependency",
+        "component": "python",
+        "confidence": 90,
+        "description": "Python module import failed",
+        "recommendation": "Install required package with pip or verify PYTHONPATH",
+        "documentation": "https://docs.python.org/3/tutorial/modules.html"
+      },
+      {
+        "id": "python_syntax_error",
+        "pattern": "SyntaxError:|IndentationError:|invalid syntax",
+        "category": "execution",
+        "component": "python",
+        "confidence": 94,
+        "description": "Python syntax error",
+        "recommendation": "Fix syntax errors in the Python code",
+        "documentation": "https://docs.python.org/3/tutorial/errors.html"
+      },
+      {
+        "id": "python_version_incompatible",
+        "pattern": "requires Python|is not supported on Python|Unsupported Python version",
+        "category": "environment",
+        "component": "python",
+        "confidence": 86,
+        "description": "Python version incompatibility",
+        "recommendation": "Use a compatible Python version as specified in requirements",
+        "documentation": "https://www.python.org/downloads/"
+      },
+      {
+        "id": "python_requirements_conflict",
+        "pattern": "VersionConflict:|has requirement .* but you'll have|incompatible versions",
+        "category": "dependency",
+        "component": "python",
+        "confidence": 85,
+        "description": "Python package version conflict",
+        "recommendation": "Update requirements.txt to resolve version conflicts",
+        "documentation": "https://pip.pypa.io/en/stable/topics/dependency-resolution/"
+      }
+    ],
+    "github_actions": [
+      {
+        "id": "gh_action_not_found",
+        "pattern": "Unable to resolve action|Action not found|Could not find action",
+        "category": "workflow",
+        "component": "github_actions",
+        "confidence": 95,
+        "description": "GitHub Action not found in marketplace",
+        "recommendation": "Verify action name and version in workflow YAML",
+        "documentation": "https://docs.github.com/en/actions/learn-github-actions/finding-and-customizing-actions"
+      },
+      {
+        "id": "gh_secret_missing",
+        "pattern": "Secret .* not found|secret .* is not set|GITHUB_TOKEN",
+        "category": "environment",
+        "component": "github_actions",
+        "confidence": 90,
+        "description": "GitHub secret not configured",
+        "recommendation": "Add the required secret in repository or organization settings",
+        "documentation": "https://docs.github.com/en/actions/security-guides/encrypted-secrets"
+      },
+      {
+        "id": "gh_workflow_syntax",
+        "pattern": "Invalid workflow file|Unexpected value|The workflow is not valid",
+        "category": "workflow",
+        "component": "github_actions",
+        "confidence": 92,
+        "description": "GitHub workflow YAML syntax error",
+        "recommendation": "Validate workflow file syntax against GitHub Actions schema",
+        "documentation": "https://docs.github.com/en/actions/learn-github-actions/workflow-syntax-for-github-actions"
+      },
+      {
+        "id": "gh_runner_timeout",
+        "pattern": "The job running on runner .* has exceeded the maximum execution time|job was canceled",
+        "category": "timeout",
+        "component": "github_actions",
+        "confidence": 88,
+        "description": "GitHub Actions job timeout",
+        "recommendation": "Optimize workflow steps or increase timeout-minutes setting",
+        "documentation": "https://docs.github.com/en/actions/learn-github-actions/usage-limits-billing-and-administration"
+      },
+      {
+        "id": "gh_artifact_error",
+        "pattern": "Unable to upload artifact|Failed to download artifact|Artifact not found",
+        "category": "execution",
+        "component": "github_actions",
+        "confidence": 82,
+        "description": "GitHub Actions artifact operation failed",
+        "recommendation": "Check artifact name and ensure upload step completed successfully",
+        "documentation": "https://docs.github.com/en/actions/using-workflows/storing-workflow-data-as-artifacts"
+      }
+    ]
+  }
+}

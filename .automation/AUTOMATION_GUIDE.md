@@ -25,7 +25,9 @@ The AI Control Plane Workspace serves as the **central hub** for:
 │   └── scheduled-tasks/      # Scheduled maintenance tasks
 ├── scripts/                   # Automation scripts
 │   ├── sync-documentation.ps1
-│   ├── Sync-Wiki.ps1          # Wiki synchronization (NEW)
+│   ├── Sync-Wiki.ps1          # Wiki synchronization
+│   ├── Analyze-WorkflowFailure.ps1  # Workflow failure analysis (NEW)
+│   ├── Test-AnalysisScript.ps1      # Analysis script validation (NEW)
 │   ├── validate-repos.ps1
 │   ├── update-dependencies.ps1
 │   └── manage-secrets.ps1
@@ -33,7 +35,8 @@ The AI Control Plane Workspace serves as the **central hub** for:
     ├── deployment-rules.json
     ├── validation-rules.json
     ├── sync-rules.json
-    └── wiki-sync.json          # Wiki sync mappings (NEW)
+    ├── wiki-sync.json          # Wiki sync mappings
+    └── error-patterns.json     # Error pattern library (NEW)
 ```
 
 ## Key Automation Tasks
@@ -95,7 +98,56 @@ The AI Control Plane Workspace serves as the **central hub** for:
 }
 ```
 
-### 3. Validation & Testing
+### 3. Workflow Failure Analysis
+**Purpose**: Intelligent root cause analysis of GitHub Actions workflow failures
+
+```powershell
+# Analyze a failed workflow run (text output to console)
+.\scripts\Analyze-WorkflowFailure.ps1 -RepositoryName "ai-control-plane" -WorkflowRunId 12345
+
+# Generate JSON output for automation
+.\scripts\Analyze-WorkflowFailure.ps1 -RepositoryName "vmpatching" -WorkflowRunId 67890 -OutputFormat json
+
+# Save analysis report as Markdown
+.\scripts\Analyze-WorkflowFailure.ps1 -RepositoryName "AISolution" -WorkflowRunId 11111 -OutputFormat markdown -OutputPath report.md
+
+# Include verbose output for debugging
+.\scripts\Analyze-WorkflowFailure.ps1 -RepositoryName "control-plane-docs-service" -WorkflowRunId 22222 -VerboseOutput
+```
+
+**Features**:
+- **Cross-repository pattern detection**: Identifies similar failures across all 5 workspace repositories
+- **Error categorization**: Classifies failures into 6 types (workflow, execution, infrastructure, timeout, dependency, environment)
+- **Component identification**: Detects 8 component types (terraform, dotnet, docker, azure_cli, powershell, nodejs, python, github_actions)
+- **Root cause detection**: Pattern matching with confidence scoring (0-100%)
+- **Actionable recommendations**: Provides specific fix actions with documentation links
+- **Workspace-wide intelligence**: Detects if issue affects multiple repositories
+- **Multiple output formats**: JSON (automation), Markdown (documentation), Text (human-readable)
+
+**Pattern Library** (`error-patterns.json`):
+- **70 total patterns** across 8 component types
+- **Terraform**: 15 patterns (state locks, provider issues, authentication, quotas)
+- **.NET/C#**: 15 patterns (compilation errors, NuGet, tests, runtime exceptions)
+- **Docker**: 10 patterns (build failures, registry auth, disk space, networking)
+- **Azure CLI**: 10 patterns (authentication, resource not found, throttling, quotas)
+- **PowerShell**: 5 patterns (script errors, modules, execution policy)
+- **Node.js**: 5 patterns (npm install, version conflicts, TypeScript)
+- **Python**: 5 patterns (pip install, imports, syntax errors)
+- **GitHub Actions**: 5 patterns (action not found, secrets, workflow syntax, timeouts)
+
+**Exit Codes**:
+- `0`: High confidence root cause found (≥70%)
+- `2`: Low confidence root cause found (<70%)
+- `3`: No root cause identified
+- `1`: Script execution error
+
+**Validation**:
+```powershell
+# Validate script and pattern library
+.\scripts\Test-AnalysisScript.ps1
+```
+
+### 4. Validation & Testing
 **Purpose**: Ensure consistency and compliance across repositories
 
 ```powershell
@@ -106,14 +158,14 @@ The AI Control Plane Workspace serves as the **central hub** for:
 .\scripts\validate-repos.ps1 -repo ai-control-plane
 ```
 
-### 4. Automated Deployments
+### 5. Automated Deployments
 **Purpose**: Orchestrate deployments across dependent repositories
 
 - Triggered by workflow in `workflows/deploy-orchestration/`
 - Respects dependency order defined in `repos.json`
 - Validates each stage before proceeding
 
-### 5. Scheduled Maintenance
+### 6. Scheduled Maintenance
 **Purpose**: Regular updates, cleanups, and health checks
 
 - Daily: Documentation sync, validation checks
