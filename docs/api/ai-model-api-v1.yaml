@@ -1,0 +1,748 @@
+openapi: 3.0.0
+info:
+  title: AISolution AI Model Management API
+  version: 1.0.0
+  description: |
+    AI Model Management API for the AISolution platform.
+    
+    This API provides comprehensive AI/ML model lifecycle management including:
+    - Model registration and versioning
+    - Model deployment and serving
+    - Model performance monitoring
+    - Model governance and compliance
+    
+  contact:
+    name: AISolution Team
+    email: aisolution@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-aisolution.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-aisolution.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-aisolution.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Models
+    description: Model management operations
+  - name: Versions
+    description: Model version management
+  - name: Deployments
+    description: Model deployment operations
+  - name: Monitoring
+    description: Model performance monitoring
+
+paths:
+  /models:
+    get:
+      summary: List all models
+      description: Retrieve a paginated list of AI models
+      operationId: listModels
+      tags:
+        - Models
+      parameters:
+        - name: status
+          in: query
+          description: Filter by model status
+          required: false
+          schema:
+            type: string
+            enum: [registered, deployed, archived]
+        - name: framework
+          in: query
+          description: Filter by ML framework
+          required: false
+          schema:
+            type: string
+            enum: [tensorflow, pytorch, scikit-learn, huggingface, custom]
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: List of models
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    post:
+      summary: Register a new model
+      description: Register a new AI model in the registry
+      operationId: registerModel
+      tags:
+        - Models
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelRegistration'
+      responses:
+        '201':
+          description: Model registered successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '409':
+          description: Model already exists
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models/{modelId}:
+    get:
+      summary: Get model details
+      description: Retrieve detailed information about a specific model
+      operationId: getModel
+      tags:
+        - Models
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Model details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    put:
+      summary: Update model
+      description: Update model metadata and configuration
+      operationId: updateModel
+      tags:
+        - Models
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelUpdate'
+      responses:
+        '200':
+          description: Model updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Model'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    delete:
+      summary: Archive model
+      description: Archive a model (soft delete)
+      operationId: archiveModel
+      tags:
+        - Models
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Model archived successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models/{modelId}/versions:
+    get:
+      summary: List model versions
+      description: Retrieve all versions of a specific model
+      operationId: listModelVersions
+      tags:
+        - Versions
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: List of model versions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersionList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    post:
+      summary: Create model version
+      description: Register a new version of an existing model
+      operationId: createModelVersion
+      tags:
+        - Versions
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelVersionCreate'
+      responses:
+        '201':
+          description: Model version created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models/{modelId}/versions/{versionId}:
+    get:
+      summary: Get model version details
+      description: Retrieve detailed information about a specific model version
+      operationId: getModelVersion
+      tags:
+        - Versions
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: versionId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Model version details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelVersion'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models/{modelId}/deploy:
+    post:
+      summary: Deploy model
+      description: Deploy a specific model version to an environment
+      operationId: deployModel
+      tags:
+        - Deployments
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ModelDeployment'
+      responses:
+        '202':
+          description: Deployment initiated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /deployments:
+    get:
+      summary: List all deployments
+      description: Retrieve list of model deployments
+      operationId: listDeployments
+      tags:
+        - Deployments
+      parameters:
+        - name: environment
+          in: query
+          schema:
+            type: string
+            enum: [development, staging, production]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, deploying, active, failed, stopped]
+      responses:
+        '200':
+          description: List of deployments
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /deployments/{deploymentId}:
+    get:
+      summary: Get deployment status
+      description: Retrieve status of a specific deployment
+      operationId: getDeployment
+      tags:
+        - Deployments
+      parameters:
+        - name: deploymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deployment status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    delete:
+      summary: Stop deployment
+      description: Stop an active model deployment
+      operationId: stopDeployment
+      tags:
+        - Deployments
+      parameters:
+        - name: deploymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Deployment stopped successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models/{modelId}/metrics:
+    get:
+      summary: Get model metrics
+      description: Retrieve performance metrics for a deployed model
+      operationId: getModelMetrics
+      tags:
+        - Monitoring
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: timeRange
+          in: query
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d]
+            default: 24h
+      responses:
+        '200':
+          description: Model metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelMetrics'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0 authentication
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://aisolution/Model.Read: Read model information
+            api://aisolution/Model.Write: Manage models
+            api://aisolution/Model.Deploy: Deploy models
+
+  schemas:
+    Model:
+      type: object
+      required:
+        - id
+        - name
+        - framework
+      properties:
+        id:
+          type: string
+          description: Model unique identifier
+        name:
+          type: string
+          description: Model name
+        description:
+          type: string
+          description: Model description
+        framework:
+          type: string
+          enum: [tensorflow, pytorch, scikit-learn, huggingface, custom]
+        modelType:
+          type: string
+          enum: [classification, regression, clustering, nlp, computer-vision, other]
+        status:
+          type: string
+          enum: [registered, deployed, archived]
+        tags:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+
+    ModelList:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/Model'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+
+    ModelRegistration:
+      type: object
+      required:
+        - name
+        - framework
+        - modelType
+      properties:
+        name:
+          type: string
+        description:
+          type: string
+        framework:
+          type: string
+          enum: [tensorflow, pytorch, scikit-learn, huggingface, custom]
+        modelType:
+          type: string
+          enum: [classification, regression, clustering, nlp, computer-vision, other]
+        tags:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          additionalProperties: true
+
+    ModelUpdate:
+      type: object
+      properties:
+        description:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          additionalProperties: true
+
+    ModelVersion:
+      type: object
+      properties:
+        versionId:
+          type: string
+        modelId:
+          type: string
+        version:
+          type: string
+          example: "1.0.0"
+        artifactUri:
+          type: string
+          format: uri
+        metrics:
+          type: object
+          additionalProperties:
+            type: number
+        parameters:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+        createdBy:
+          type: string
+
+    ModelVersionList:
+      type: object
+      properties:
+        versions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ModelVersion'
+        totalCount:
+          type: integer
+
+    ModelVersionCreate:
+      type: object
+      required:
+        - version
+        - artifactUri
+      properties:
+        version:
+          type: string
+          example: "1.0.0"
+        artifactUri:
+          type: string
+          format: uri
+        metrics:
+          type: object
+          additionalProperties:
+            type: number
+        parameters:
+          type: object
+          additionalProperties: true
+
+    ModelDeployment:
+      type: object
+      required:
+        - versionId
+        - environment
+      properties:
+        versionId:
+          type: string
+        environment:
+          type: string
+          enum: [development, staging, production]
+        computeConfig:
+          $ref: '#/components/schemas/ComputeConfig'
+        scalingConfig:
+          $ref: '#/components/schemas/ScalingConfig'
+
+    ComputeConfig:
+      type: object
+      properties:
+        instanceType:
+          type: string
+        instanceCount:
+          type: integer
+          minimum: 1
+        gpuEnabled:
+          type: boolean
+
+    ScalingConfig:
+      type: object
+      properties:
+        minInstances:
+          type: integer
+          minimum: 1
+        maxInstances:
+          type: integer
+        targetUtilization:
+          type: integer
+          minimum: 1
+          maximum: 100
+
+    DeploymentStatus:
+      type: object
+      properties:
+        deploymentId:
+          type: string
+        modelId:
+          type: string
+        versionId:
+          type: string
+        environment:
+          type: string
+        status:
+          type: string
+          enum: [pending, deploying, active, failed, stopped]
+        endpoint:
+          type: string
+          format: uri
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    DeploymentList:
+      type: object
+      properties:
+        deployments:
+          type: array
+          items:
+            $ref: '#/components/schemas/DeploymentStatus'
+        totalCount:
+          type: integer
+
+    ModelMetrics:
+      type: object
+      properties:
+        modelId:
+          type: string
+        timeRange:
+          type: string
+        requestCount:
+          type: integer
+        averageLatency:
+          type: number
+          description: Average latency in milliseconds
+        errorRate:
+          type: number
+          description: Error rate as percentage
+        throughput:
+          type: number
+          description: Requests per second
+        customMetrics:
+          type: object
+          additionalProperties:
+            type: number
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: string
+        traceId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized - Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

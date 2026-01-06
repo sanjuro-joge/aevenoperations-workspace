@@ -1,0 +1,588 @@
+openapi: 3.0.0
+info:
+  title: Control Plane Documentation Query API
+  version: 1.0.0
+  description: |
+    Documentation Query API for the Control Plane Documentation Service.
+    
+    This API provides documentation retrieval and search capabilities:
+    - Full-text search across documentation
+    - Document retrieval by ID or path
+    - Navigation and browsing
+    - Metadata queries
+    
+  contact:
+    name: Documentation Team
+    email: docs@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-docs.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-docs.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-docs.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+  - ApiKey: []
+
+tags:
+  - name: Documents
+    description: Document operations
+  - name: Search
+    description: Search operations
+  - name: Navigation
+    description: Navigation operations
+
+paths:
+  /documents:
+    get:
+      summary: List documents
+      description: List all available documents
+      operationId: listDocuments
+      tags:
+        - Documents
+      parameters:
+        - name: category
+          in: query
+          schema:
+            type: string
+        - name: tag
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Document list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DocumentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /documents/{documentId}:
+    get:
+      summary: Get document
+      description: Retrieve a specific document by ID
+      operationId: getDocument
+      tags:
+        - Documents
+      parameters:
+        - name: documentId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: format
+          in: query
+          description: Response format
+          schema:
+            type: string
+            enum: [html, markdown, json]
+            default: json
+      responses:
+        '200':
+          description: Document content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+            text/html:
+              schema:
+                type: string
+            text/markdown:
+              schema:
+                type: string
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /documents/by-path:
+    get:
+      summary: Get document by path
+      description: Retrieve a document by its filesystem path
+      operationId: getDocumentByPath
+      tags:
+        - Documents
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+          example: "/guides/getting-started.md"
+        - name: format
+          in: query
+          schema:
+            type: string
+            enum: [html, markdown, json]
+            default: json
+      responses:
+        '200':
+          description: Document content
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Document'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /search:
+    get:
+      summary: Search documents
+      description: Full-text search across documentation
+      operationId: searchDocuments
+      tags:
+        - Search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Search query
+          schema:
+            type: string
+        - name: category
+          in: query
+          description: Filter by category
+          schema:
+            type: string
+        - name: tag
+          in: query
+          description: Filter by tag
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResults'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /search/suggest:
+    get:
+      summary: Get search suggestions
+      description: Get search query suggestions
+      operationId: getSearchSuggestions
+      tags:
+        - Search
+      parameters:
+        - name: q
+          in: query
+          required: true
+          description: Partial search query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 20
+            default: 10
+      responses:
+        '200':
+          description: Search suggestions
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Suggestions'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /navigation/toc:
+    get:
+      summary: Get table of contents
+      description: Get hierarchical table of contents
+      operationId: getTableOfContents
+      tags:
+        - Navigation
+      parameters:
+        - name: root
+          in: query
+          description: Root path for TOC
+          schema:
+            type: string
+            default: "/"
+      responses:
+        '200':
+          description: Table of contents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TableOfContents'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /navigation/breadcrumbs:
+    get:
+      summary: Get breadcrumbs
+      description: Get breadcrumb navigation for a document path
+      operationId: getBreadcrumbs
+      tags:
+        - Navigation
+      parameters:
+        - name: path
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Breadcrumb navigation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Breadcrumbs'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /categories:
+    get:
+      summary: List categories
+      description: List all document categories
+      operationId: listCategories
+      tags:
+        - Documents
+      responses:
+        '200':
+          description: Category list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CategoryList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /tags:
+    get:
+      summary: List tags
+      description: List all document tags
+      operationId: listTags
+      tags:
+        - Documents
+      responses:
+        '200':
+          description: Tag list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TagList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://docs/Documentation.Read: Read documentation
+    
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: API key for service-to-service authentication
+
+  schemas:
+    Document:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        content:
+          type: string
+        contentHtml:
+          type: string
+        summary:
+          type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        metadata:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        version:
+          type: string
+
+    DocumentList:
+      type: object
+      properties:
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/DocumentSummary'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+
+    DocumentSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        summary:
+          type: string
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        updatedAt:
+          type: string
+          format: date-time
+
+    SearchResults:
+      type: object
+      properties:
+        query:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchResult'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+        took:
+          type: integer
+          description: Search time in milliseconds
+
+    SearchResult:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        excerpt:
+          type: string
+          description: Highlighted excerpt with search terms
+        score:
+          type: number
+          description: Relevance score
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    Suggestions:
+      type: object
+      properties:
+        query:
+          type: string
+        suggestions:
+          type: array
+          items:
+            type: string
+
+    TableOfContents:
+      type: object
+      properties:
+        root:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToCItem'
+
+    ToCItem:
+      type: object
+      properties:
+        title:
+          type: string
+        path:
+          type: string
+        level:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ToCItem'
+
+    Breadcrumbs:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/BreadcrumbItem'
+
+    BreadcrumbItem:
+      type: object
+      properties:
+        title:
+          type: string
+        path:
+          type: string
+
+    CategoryList:
+      type: object
+      properties:
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/Category'
+
+    Category:
+      type: object
+      properties:
+        name:
+          type: string
+        displayName:
+          type: string
+        documentCount:
+          type: integer
+
+    TagList:
+      type: object
+      properties:
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+
+    Tag:
+      type: object
+      properties:
+        name:
+          type: string
+        documentCount:
+          type: integer
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: string
+        traceId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

@@ -1,0 +1,605 @@
+openapi: 3.0.0
+info:
+  title: VMPatching Patch Status API
+  version: 1.0.0
+  description: |
+    Patch Status API for VMPatching operations.
+    
+    This API provides patch status monitoring and reporting:
+    - Patch deployment tracking
+    - Compliance status monitoring
+    - Historical patch data
+    - Patch failure analysis
+    
+  contact:
+    name: VMPatching Team
+    email: vmpatching@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-vmpatching.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-vmpatching.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-vmpatching.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+  - ManagedIdentity: []
+
+tags:
+  - name: Status
+    description: Patch status operations
+  - name: Compliance
+    description: Compliance monitoring
+  - name: History
+    description: Historical patch data
+
+paths:
+  /patches/status:
+    get:
+      summary: Get patch status overview
+      description: Get overall patch status across all systems
+      operationId: getPatchStatusOverview
+      tags:
+        - Status
+      parameters:
+        - name: environment
+          in: query
+          schema:
+            type: string
+            enum: [development, quality, production]
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, important, moderate, low]
+      responses:
+        '200':
+          description: Patch status overview
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchStatusOverview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/systems/{systemId}/status:
+    get:
+      summary: Get system patch status
+      description: Get patch status for a specific system
+      operationId: getSystemPatchStatus
+      tags:
+        - Status
+      parameters:
+        - name: systemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: System patch status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemPatchStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/deployments:
+    get:
+      summary: List patch deployments
+      description: List recent patch deployments
+      operationId: listPatchDeployments
+      tags:
+        - Status
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, in-progress, completed, failed]
+        - name: startDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Patch deployment list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchDeploymentList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/deployments/{deploymentId}:
+    get:
+      summary: Get deployment details
+      description: Get detailed information about a patch deployment
+      operationId: getPatchDeployment
+      tags:
+        - Status
+      parameters:
+        - name: deploymentId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Deployment details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchDeployment'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/compliance:
+    get:
+      summary: Get compliance status
+      description: Get patch compliance status across systems
+      operationId: getComplianceStatus
+      tags:
+        - Compliance
+      parameters:
+        - name: environment
+          in: query
+          schema:
+            type: string
+            enum: [development, quality, production]
+      responses:
+        '200':
+          description: Compliance status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ComplianceStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/compliance/systems/{systemId}:
+    get:
+      summary: Get system compliance
+      description: Get patch compliance status for a specific system
+      operationId: getSystemCompliance
+      tags:
+        - Compliance
+      parameters:
+        - name: systemId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: System compliance status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemCompliance'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/history:
+    get:
+      summary: Get patch history
+      description: Get historical patch data
+      operationId: getPatchHistory
+      tags:
+        - History
+      parameters:
+        - name: systemId
+          in: query
+          schema:
+            type: string
+        - name: startDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: endDate
+          in: query
+          required: true
+          schema:
+            type: string
+            format: date
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Patch history
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PatchHistoryList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /patches/missing:
+    get:
+      summary: Get missing patches
+      description: Get list of missing patches across systems
+      operationId: getMissingPatches
+      tags:
+        - Status
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, important, moderate, low]
+        - name: systemId
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Missing patches
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MissingPatchList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://vmpatching/Patch.Read: Read patch status
+            api://vmpatching/Compliance.Read: Read compliance data
+    
+    ManagedIdentity:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Azure Managed Identity
+
+  schemas:
+    PatchStatusOverview:
+      type: object
+      properties:
+        totalSystems:
+          type: integer
+        compliantSystems:
+          type: integer
+        nonCompliantSystems:
+          type: integer
+        criticalPatchesMissing:
+          type: integer
+        lastUpdated:
+          type: string
+          format: date-time
+        byEnvironment:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentStatus'
+
+    EnvironmentStatus:
+      type: object
+      properties:
+        environment:
+          type: string
+        systemCount:
+          type: integer
+        compliantCount:
+          type: integer
+        compliancePercentage:
+          type: number
+
+    SystemPatchStatus:
+      type: object
+      properties:
+        systemId:
+          type: string
+        systemName:
+          type: string
+        environment:
+          type: string
+        lastPatchDate:
+          type: string
+          format: date-time
+        installedPatches:
+          type: integer
+        missingPatches:
+          type: integer
+        failedPatches:
+          type: integer
+        complianceStatus:
+          type: string
+          enum: [compliant, non-compliant]
+        patches:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchInfo'
+
+    PatchInfo:
+      type: object
+      properties:
+        patchId:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [critical, important, moderate, low]
+        status:
+          type: string
+          enum: [installed, missing, failed, not-applicable]
+        installedDate:
+          type: string
+          format: date-time
+        kbArticle:
+          type: string
+
+    PatchDeploymentList:
+      type: object
+      properties:
+        deployments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchDeployment'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+
+    PatchDeployment:
+      type: object
+      properties:
+        deploymentId:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [pending, in-progress, completed, failed]
+        startTime:
+          type: string
+          format: date-time
+        endTime:
+          type: string
+          format: date-time
+        targetSystems:
+          type: array
+          items:
+            type: string
+        successCount:
+          type: integer
+        failureCount:
+          type: integer
+        patches:
+          type: array
+          items:
+            type: string
+
+    ComplianceStatus:
+      type: object
+      properties:
+        overallCompliance:
+          type: number
+          description: Compliance percentage
+        criticalPatchCompliance:
+          type: number
+        lastAssessment:
+          type: string
+          format: date-time
+        byEnvironment:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnvironmentCompliance'
+
+    EnvironmentCompliance:
+      type: object
+      properties:
+        environment:
+          type: string
+        compliance:
+          type: number
+        systemsAssessed:
+          type: integer
+        violations:
+          type: integer
+
+    SystemCompliance:
+      type: object
+      properties:
+        systemId:
+          type: string
+        systemName:
+          type: string
+        compliant:
+          type: boolean
+        compliancePercentage:
+          type: number
+        lastAssessment:
+          type: string
+          format: date-time
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/ComplianceViolation'
+
+    ComplianceViolation:
+      type: object
+      properties:
+        patchId:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+        daysOverdue:
+          type: integer
+
+    PatchHistoryList:
+      type: object
+      properties:
+        history:
+          type: array
+          items:
+            $ref: '#/components/schemas/PatchHistoryEntry'
+        page:
+          type: integer
+        pageSize:
+          type: integer
+        totalCount:
+          type: integer
+
+    PatchHistoryEntry:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date-time
+        systemId:
+          type: string
+        patchId:
+          type: string
+        action:
+          type: string
+          enum: [installed, removed, failed]
+        result:
+          type: string
+        details:
+          type: string
+
+    MissingPatchList:
+      type: object
+      properties:
+        missingPatches:
+          type: array
+          items:
+            $ref: '#/components/schemas/MissingPatch'
+        totalCount:
+          type: integer
+
+    MissingPatch:
+      type: object
+      properties:
+        patchId:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+        releaseDate:
+          type: string
+          format: date
+        affectedSystems:
+          type: array
+          items:
+            type: string
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: string
+        traceId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

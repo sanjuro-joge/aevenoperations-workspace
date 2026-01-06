@@ -1,0 +1,582 @@
+openapi: 3.0.0
+info:
+  title: Control Plane Advanced Search API
+  version: 1.0.0
+  description: |
+    Advanced Search API for the Control Plane Documentation Service.
+    
+    This API provides advanced search capabilities powered by Elasticsearch:
+    - Semantic search with natural language queries
+    - Faceted search with filters
+    - Aggregations and analytics
+    - Custom scoring and ranking
+    
+  contact:
+    name: Documentation Team
+    email: docs@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-docs.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-docs.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-docs.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+  - ApiKey: []
+
+tags:
+  - name: Search
+    description: Advanced search operations
+  - name: Facets
+    description: Faceted search
+  - name: Analytics
+    description: Search analytics
+
+paths:
+  /advanced-search:
+    post:
+      summary: Advanced search
+      description: Perform advanced search with complex queries
+      operationId: advancedSearch
+      tags:
+        - Search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SearchRequest'
+      responses:
+        '200':
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /faceted-search:
+    post:
+      summary: Faceted search
+      description: Search with faceted navigation
+      operationId: facetedSearch
+      tags:
+        - Facets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FacetedSearchRequest'
+      responses:
+        '200':
+          description: Faceted search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FacetedSearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /semantic-search:
+    post:
+      summary: Semantic search
+      description: Natural language semantic search
+      operationId: semanticSearch
+      tags:
+        - Search
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SemanticSearchRequest'
+      responses:
+        '200':
+          description: Semantic search results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SearchResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /similar:
+    get:
+      summary: Find similar documents
+      description: Find documents similar to a given document
+      operationId: findSimilar
+      tags:
+        - Search
+      parameters:
+        - name: documentId
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 50
+            default: 10
+      responses:
+        '200':
+          description: Similar documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimilarDocuments'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /analytics/popular:
+    get:
+      summary: Get popular documents
+      description: Get most viewed/searched documents
+      operationId: getPopularDocuments
+      tags:
+        - Analytics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: week
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Popular documents
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PopularDocuments'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /analytics/trending:
+    get:
+      summary: Get trending searches
+      description: Get trending search queries
+      operationId: getTrendingSearches
+      tags:
+        - Analytics
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [day, week, month]
+            default: week
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: Trending searches
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TrendingSearches'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /index/stats:
+    get:
+      summary: Get index statistics
+      description: Get search index statistics
+      operationId: getIndexStats
+      tags:
+        - Analytics
+      security:
+        - AzureAD: []
+      responses:
+        '200':
+          description: Index statistics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/IndexStats'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://docs/Documentation.Read: Read documentation
+            api://docs/Analytics.Read: Read analytics data
+    
+    ApiKey:
+      type: apiKey
+      in: header
+      name: X-API-Key
+
+  schemas:
+    SearchRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          description: Search query
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Filter'
+        sort:
+          type: array
+          items:
+            $ref: '#/components/schemas/SortField'
+        from:
+          type: integer
+          minimum: 0
+          default: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+        highlight:
+          type: boolean
+          default: true
+
+    Filter:
+      type: object
+      required:
+        - field
+        - values
+      properties:
+        field:
+          type: string
+        values:
+          type: array
+          items:
+            type: string
+        operator:
+          type: string
+          enum: [and, or]
+          default: or
+
+    SortField:
+      type: object
+      required:
+        - field
+      properties:
+        field:
+          type: string
+        order:
+          type: string
+          enum: [asc, desc]
+          default: desc
+
+    SearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        took:
+          type: integer
+          description: Search time in milliseconds
+        totalHits:
+          type: integer
+        hits:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHit'
+        from:
+          type: integer
+        size:
+          type: integer
+
+    SearchHit:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        excerpt:
+          type: string
+        highlights:
+          type: array
+          items:
+            type: string
+        score:
+          type: number
+        category:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+
+    FacetedSearchRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+        facets:
+          type: array
+          items:
+            type: string
+          description: Fields to facet on
+          example: ["category", "tags", "author"]
+        filters:
+          type: array
+          items:
+            $ref: '#/components/schemas/Filter'
+        from:
+          type: integer
+          minimum: 0
+          default: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+
+    FacetedSearchResponse:
+      type: object
+      properties:
+        query:
+          type: string
+        took:
+          type: integer
+        totalHits:
+          type: integer
+        hits:
+          type: array
+          items:
+            $ref: '#/components/schemas/SearchHit'
+        facets:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/Facet'
+
+    Facet:
+      type: object
+      properties:
+        field:
+          type: string
+        buckets:
+          type: array
+          items:
+            $ref: '#/components/schemas/FacetBucket'
+
+    FacetBucket:
+      type: object
+      properties:
+        value:
+          type: string
+        count:
+          type: integer
+        selected:
+          type: boolean
+
+    SemanticSearchRequest:
+      type: object
+      required:
+        - query
+      properties:
+        query:
+          type: string
+          description: Natural language query
+        context:
+          type: string
+          description: Optional context for better results
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 50
+          default: 10
+
+    SimilarDocuments:
+      type: object
+      properties:
+        documentId:
+          type: string
+        similar:
+          type: array
+          items:
+            $ref: '#/components/schemas/SimilarDocument'
+
+    SimilarDocument:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        similarity:
+          type: number
+          description: Similarity score (0-1)
+
+    PopularDocuments:
+      type: object
+      properties:
+        period:
+          type: string
+        documents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PopularDocument'
+
+    PopularDocument:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        path:
+          type: string
+        views:
+          type: integer
+        trend:
+          type: string
+          enum: [up, down, stable]
+
+    TrendingSearches:
+      type: object
+      properties:
+        period:
+          type: string
+        searches:
+          type: array
+          items:
+            $ref: '#/components/schemas/TrendingSearch'
+
+    TrendingSearch:
+      type: object
+      properties:
+        query:
+          type: string
+        count:
+          type: integer
+        trend:
+          type: string
+          enum: [up, down, new]
+
+    IndexStats:
+      type: object
+      properties:
+        documentCount:
+          type: integer
+        indexSize:
+          type: string
+        lastIndexed:
+          type: string
+          format: date-time
+        health:
+          type: string
+          enum: [green, yellow, red]
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: string
+        traceId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

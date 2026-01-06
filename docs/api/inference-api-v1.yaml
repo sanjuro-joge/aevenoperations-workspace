@@ -1,0 +1,514 @@
+openapi: 3.0.0
+info:
+  title: AISolution Inference API
+  version: 1.0.0
+  description: |
+    AI Inference API for the AISolution platform.
+    
+    This API provides real-time and batch inference capabilities including:
+    - Real-time model predictions
+    - Batch inference processing
+    - Multi-model inference
+    - Inference monitoring and analytics
+    
+    **Rate Limits**: 1000 requests per hour per client
+    
+  contact:
+    name: AISolution Team
+    email: aisolution@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-aisolution-inference.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-aisolution-inference.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-aisolution-inference.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Inference
+    description: Inference operations
+  - name: Batch
+    description: Batch inference operations
+  - name: Health
+    description: Service health checks
+
+paths:
+  /infer:
+    post:
+      summary: Perform inference
+      description: Execute real-time inference using a deployed model
+      operationId: infer
+      tags:
+        - Inference
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InferenceRequest'
+      responses:
+        '200':
+          description: Inference completed successfully
+          headers:
+            X-Request-ID:
+              description: Unique request identifier
+              schema:
+                type: string
+            X-Inference-Time:
+              description: Inference time in milliseconds
+              schema:
+                type: integer
+            X-RateLimit-Remaining:
+              description: Remaining requests in current window
+              schema:
+                type: integer
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InferenceResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /infer/batch:
+    post:
+      summary: Submit batch inference job
+      description: Submit a batch of inputs for asynchronous inference processing
+      operationId: batchInfer
+      tags:
+        - Batch
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BatchInferenceRequest'
+      responses:
+        '202':
+          description: Batch job submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchJobStatus'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /batch/{jobId}:
+    get:
+      summary: Get batch job status
+      description: Retrieve the status of a batch inference job
+      operationId: getBatchJob
+      tags:
+        - Batch
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Batch job status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchJobStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /batch/{jobId}/results:
+    get:
+      summary: Get batch job results
+      description: Retrieve results from a completed batch inference job
+      operationId: getBatchJobResults
+      tags:
+        - Batch
+      parameters:
+        - name: jobId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Batch job results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BatchJobResults'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models:
+    get:
+      summary: List available models
+      description: Retrieve list of models available for inference
+      operationId: listInferenceModels
+      tags:
+        - Inference
+      responses:
+        '200':
+          description: List of available models
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /models/{modelId}/schema:
+    get:
+      summary: Get model input schema
+      description: Retrieve the expected input schema for a specific model
+      operationId: getModelSchema
+      tags:
+        - Inference
+      parameters:
+        - name: modelId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Model input schema
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ModelSchema'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /health:
+    get:
+      summary: Health check
+      description: Check service health status
+      operationId: healthCheck
+      tags:
+        - Health
+      security: []
+      responses:
+        '200':
+          description: Service is healthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+        '503':
+          description: Service is unhealthy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthStatus'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0 authentication
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://aisolution/Inference.Execute: Execute inference requests
+
+  schemas:
+    InferenceRequest:
+      type: object
+      required:
+        - modelId
+        - input
+      properties:
+        modelId:
+          type: string
+          description: Model identifier
+          example: "sentiment-analysis-v1"
+        input:
+          type: object
+          description: Model input data
+          additionalProperties: true
+          example:
+            text: "This product is amazing!"
+        parameters:
+          type: object
+          description: Inference parameters
+          additionalProperties: true
+          example:
+            temperature: 0.7
+            maxTokens: 100
+
+    InferenceResponse:
+      type: object
+      properties:
+        requestId:
+          type: string
+          description: Unique request identifier
+        modelId:
+          type: string
+          description: Model used for inference
+        output:
+          type: object
+          description: Model output
+          additionalProperties: true
+          example:
+            sentiment: "positive"
+            confidence: 0.95
+        inferenceTime:
+          type: integer
+          description: Inference time in milliseconds
+        timestamp:
+          type: string
+          format: date-time
+
+    BatchInferenceRequest:
+      type: object
+      required:
+        - modelId
+        - inputs
+      properties:
+        modelId:
+          type: string
+          description: Model identifier
+        inputs:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+          description: Array of input data
+        parameters:
+          type: object
+          additionalProperties: true
+        callbackUrl:
+          type: string
+          format: uri
+          description: Optional callback URL for job completion
+
+    BatchJobStatus:
+      type: object
+      properties:
+        jobId:
+          type: string
+          description: Batch job identifier
+        modelId:
+          type: string
+        status:
+          type: string
+          enum: [queued, processing, completed, failed]
+        totalInputs:
+          type: integer
+        processedInputs:
+          type: integer
+        failedInputs:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        estimatedCompletionTime:
+          type: string
+          format: date-time
+
+    BatchJobResults:
+      type: object
+      properties:
+        jobId:
+          type: string
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/BatchResult'
+        summary:
+          $ref: '#/components/schemas/BatchSummary'
+
+    BatchResult:
+      type: object
+      properties:
+        index:
+          type: integer
+          description: Input index
+        output:
+          type: object
+          additionalProperties: true
+        status:
+          type: string
+          enum: [success, failed]
+        error:
+          type: string
+
+    BatchSummary:
+      type: object
+      properties:
+        totalInputs:
+          type: integer
+        successfulInferences:
+          type: integer
+        failedInferences:
+          type: integer
+        averageInferenceTime:
+          type: number
+          description: Average time in milliseconds
+
+    ModelList:
+      type: object
+      properties:
+        models:
+          type: array
+          items:
+            $ref: '#/components/schemas/InferenceModel'
+
+    InferenceModel:
+      type: object
+      properties:
+        modelId:
+          type: string
+        name:
+          type: string
+        version:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum: [active, maintenance]
+        endpoint:
+          type: string
+          format: uri
+
+    ModelSchema:
+      type: object
+      properties:
+        modelId:
+          type: string
+        inputSchema:
+          type: object
+          description: JSON Schema for model input
+        outputSchema:
+          type: object
+          description: JSON Schema for model output
+        examples:
+          type: array
+          items:
+            type: object
+            properties:
+              input:
+                type: object
+              output:
+                type: object
+
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [healthy, degraded, unhealthy]
+        version:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        dependencies:
+          type: object
+          additionalProperties:
+            type: string
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: string
+        traceId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized - Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          description: Request limit per hour
+          schema:
+            type: integer
+        X-RateLimit-Remaining:
+          description: Remaining requests
+          schema:
+            type: integer
+        X-RateLimit-Reset:
+          description: Time when limit resets (Unix timestamp)
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "RATE_LIMIT_EXCEEDED"
+            message: "Rate limit of 1000 requests per hour exceeded"
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

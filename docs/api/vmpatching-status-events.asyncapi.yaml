@@ -1,0 +1,405 @@
+asyncapi: 2.6.0
+info:
+  title: VMPatching Status Events
+  version: 1.0.0
+  description: |
+    Event Grid topic for VMPatching status events.
+    
+    This topic publishes patching and maintenance events including:
+    - Patch completed
+    - Maintenance completed
+    - Patch failed
+    - Maintenance window started
+    
+  contact:
+    name: VMPatching Team
+    email: vmpatching@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  development:
+    url: dev-vmpatching-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Development environment Event Grid topic
+  staging:
+    url: staging-vmpatching-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Staging environment Event Grid topic
+  production:
+    url: prod-vmpatching-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Production environment Event Grid topic
+
+channels:
+  vmpatching-status-events:
+    description: VMPatching status events channel
+    subscribe:
+      summary: Subscribe to patching status events
+      operationId: subscribePatchingEvents
+      message:
+        oneOf:
+          - $ref: '#/components/messages/PatchCompleted'
+          - $ref: '#/components/messages/MaintenanceCompleted'
+          - $ref: '#/components/messages/PatchFailed'
+          - $ref: '#/components/messages/MaintenanceWindowStarted'
+
+components:
+  messages:
+    PatchCompleted:
+      name: PatchCompleted
+      title: Patch Completed Event
+      summary: Published when a patch operation completes successfully
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PatchCompletedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.VMPatching.PatchCompleted"
+            subject: "/patches/deployments/deploy-20260106-001"
+            eventTime: "2026-01-06T14:00:00Z"
+            id: "cc0e8400-e29b-41d4-a716-446655440007"
+            data:
+              deploymentId: "deploy-20260106-001"
+              systemId: "sap-prod-001"
+              systemName: "SAP Production System 001"
+              patchesApplied: 12
+              patchList:
+                - patchId: "KB5034441"
+                  severity: "critical"
+                - patchId: "KB5034442"
+                  severity: "important"
+              startTime: "2026-01-06T13:00:00Z"
+              endTime: "2026-01-06T14:00:00Z"
+              duration: 3600
+              rebootRequired: true
+              rebootCompleted: true
+              status: "success"
+            dataVersion: "1.0"
+
+    MaintenanceCompleted:
+      name: MaintenanceCompleted
+      title: Maintenance Completed Event
+      summary: Published when a maintenance window completes
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/MaintenanceCompletedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.VMPatching.MaintenanceCompleted"
+            subject: "/maintenance/windows/maint-20260106-001"
+            eventTime: "2026-01-06T16:00:00Z"
+            id: "dd0e8400-e29b-41d4-a716-446655440008"
+            data:
+              maintenanceId: "maint-20260106-001"
+              title: "Monthly Production Maintenance"
+              systemsPatched: 5
+              systemsSuccessful: 5
+              systemsFailed: 0
+              totalPatchesApplied: 45
+              startTime: "2026-01-06T13:00:00Z"
+              endTime: "2026-01-06T16:00:00Z"
+              duration: 10800
+              status: "completed"
+            dataVersion: "1.0"
+
+    PatchFailed:
+      name: PatchFailed
+      title: Patch Failed Event
+      summary: Published when a patch operation fails
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PatchFailedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.VMPatching.PatchFailed"
+            subject: "/patches/deployments/deploy-20260106-002"
+            eventTime: "2026-01-06T14:30:00Z"
+            id: "ee0e8400-e29b-41d4-a716-446655440009"
+            data:
+              deploymentId: "deploy-20260106-002"
+              systemId: "sap-prod-002"
+              systemName: "SAP Production System 002"
+              patchId: "KB5034443"
+              severity: "critical"
+              errorCode: "0x80070003"
+              errorMessage: "The system cannot find the path specified"
+              attemptNumber: 3
+              failedAt: "2026-01-06T14:30:00Z"
+              willRetry: false
+            dataVersion: "1.0"
+
+    MaintenanceWindowStarted:
+      name: MaintenanceWindowStarted
+      title: Maintenance Window Started Event
+      summary: Published when a maintenance window starts
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/MaintenanceWindowStartedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.VMPatching.MaintenanceWindowStarted"
+            subject: "/maintenance/windows/maint-20260106-001"
+            eventTime: "2026-01-06T13:00:00Z"
+            id: "ff0e8400-e29b-41d4-a716-446655440010"
+            data:
+              maintenanceId: "maint-20260106-001"
+              title: "Monthly Production Maintenance"
+              scheduledStartTime: "2026-01-06T13:00:00Z"
+              scheduledEndTime: "2026-01-06T16:00:00Z"
+              targetSystems: 5
+              estimatedDuration: 10800
+              maintenanceType: "patching"
+            dataVersion: "1.0"
+
+  schemas:
+    PatchCompletedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.VMPatching.PatchCompleted"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - deploymentId
+            - systemId
+            - patchesApplied
+            - startTime
+            - endTime
+            - status
+          properties:
+            deploymentId:
+              type: string
+            systemId:
+              type: string
+            systemName:
+              type: string
+            patchesApplied:
+              type: integer
+            patchList:
+              type: array
+              items:
+                type: object
+                properties:
+                  patchId:
+                    type: string
+                  severity:
+                    type: string
+                    enum: [critical, important, moderate, low]
+            startTime:
+              type: string
+              format: date-time
+            endTime:
+              type: string
+              format: date-time
+            duration:
+              type: integer
+              description: Duration in seconds
+            rebootRequired:
+              type: boolean
+            rebootCompleted:
+              type: boolean
+            status:
+              type: string
+              enum: [success, partial]
+        dataVersion:
+          type: string
+
+    MaintenanceCompletedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.VMPatching.MaintenanceCompleted"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - maintenanceId
+            - systemsPatched
+            - startTime
+            - endTime
+            - status
+          properties:
+            maintenanceId:
+              type: string
+            title:
+              type: string
+            systemsPatched:
+              type: integer
+            systemsSuccessful:
+              type: integer
+            systemsFailed:
+              type: integer
+            totalPatchesApplied:
+              type: integer
+            startTime:
+              type: string
+              format: date-time
+            endTime:
+              type: string
+              format: date-time
+            duration:
+              type: integer
+              description: Duration in seconds
+            status:
+              type: string
+              enum: [completed, completed-with-errors, failed]
+        dataVersion:
+          type: string
+
+    PatchFailedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.VMPatching.PatchFailed"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - deploymentId
+            - systemId
+            - patchId
+            - severity
+            - errorCode
+            - errorMessage
+            - failedAt
+          properties:
+            deploymentId:
+              type: string
+            systemId:
+              type: string
+            systemName:
+              type: string
+            patchId:
+              type: string
+            severity:
+              type: string
+              enum: [critical, important, moderate, low]
+            errorCode:
+              type: string
+            errorMessage:
+              type: string
+            attemptNumber:
+              type: integer
+            failedAt:
+              type: string
+              format: date-time
+            willRetry:
+              type: boolean
+        dataVersion:
+          type: string
+
+    MaintenanceWindowStartedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.VMPatching.MaintenanceWindowStarted"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - maintenanceId
+            - scheduledStartTime
+            - scheduledEndTime
+            - targetSystems
+          properties:
+            maintenanceId:
+              type: string
+            title:
+              type: string
+            scheduledStartTime:
+              type: string
+              format: date-time
+            scheduledEndTime:
+              type: string
+              format: date-time
+            targetSystems:
+              type: integer
+            estimatedDuration:
+              type: integer
+              description: Estimated duration in seconds
+            maintenanceType:
+              type: string
+              enum: [patching, upgrade, configuration]
+        dataVersion:
+          type: string
+
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory authentication
+      flows:
+        clientCredentials:
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            https://eventgrid.azure.net/.default: Default scope for Event Grid
+
+tags:
+  - name: patching
+    description: Patching events
+  - name: maintenance
+    description: Maintenance events
+  - name: sap
+    description: SAP system events

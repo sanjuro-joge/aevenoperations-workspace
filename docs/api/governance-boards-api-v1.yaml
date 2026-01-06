@@ -1,0 +1,668 @@
+openapi: 3.0.0
+info:
+  title: AI Control Plane UI Governance Boards API
+  version: 1.0.0
+  description: |
+    Governance Boards API for the AI Control Plane UI Dashboard.
+    
+    This API provides access to 8 specialized governance boards:
+    - Strategic Governance Board
+    - Operational Governance Board
+    - Risk & Compliance Board
+    - Resource Optimization Board
+    - Security Posture Board
+    - Innovation & AI Board
+    - Financial Governance Board
+    - Integration Health Board
+    
+  contact:
+    name: Platform Engineering Team
+    email: platform@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-acp-ui.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-acp-ui.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-acp-ui.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Boards
+    description: Governance board operations
+  - name: Metrics
+    description: Board metrics and KPIs
+  - name: Widgets
+    description: Board widget management
+
+paths:
+  /boards:
+    get:
+      summary: List all governance boards
+      description: Retrieve a list of all available governance boards
+      operationId: listBoards
+      tags:
+        - Boards
+      responses:
+        '200':
+          description: List of governance boards
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/{boardId}:
+    get:
+      summary: Get board details
+      description: Retrieve detailed information about a specific governance board
+      operationId: getBoard
+      tags:
+        - Boards
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+            enum: 
+              - strategic
+              - operational
+              - risk-compliance
+              - resource-optimization
+              - security-posture
+              - innovation-ai
+              - financial-governance
+              - integration-health
+      responses:
+        '200':
+          description: Board details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Board'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/{boardId}/metrics:
+    get:
+      summary: Get board metrics
+      description: Retrieve metrics and KPIs for a specific governance board
+      operationId: getBoardMetrics
+      tags:
+        - Metrics
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+        - name: timeRange
+          in: query
+          description: Time range for metrics
+          required: false
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d, 90d]
+            default: 24h
+        - name: refresh
+          in: query
+          description: Force refresh metrics from source
+          required: false
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Board metrics retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardMetrics'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/{boardId}/widgets:
+    get:
+      summary: Get board widgets
+      description: Retrieve all widgets configured for a specific board
+      operationId: getBoardWidgets
+      tags:
+        - Widgets
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Board widgets retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WidgetList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    post:
+      summary: Add widget to board
+      description: Add a new widget to a governance board
+      operationId: addBoardWidget
+      tags:
+        - Widgets
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetCreate'
+      responses:
+        '201':
+          description: Widget added successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/{boardId}/widgets/{widgetId}:
+    get:
+      summary: Get widget details
+      description: Retrieve detailed information about a specific widget
+      operationId: getWidget
+      tags:
+        - Widgets
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+        - name: widgetId
+          in: path
+          description: Widget identifier
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Widget details retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    put:
+      summary: Update widget
+      description: Update widget configuration
+      operationId: updateWidget
+      tags:
+        - Widgets
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+        - name: widgetId
+          in: path
+          description: Widget identifier
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WidgetUpdate'
+      responses:
+        '200':
+          description: Widget updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Widget'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    delete:
+      summary: Remove widget from board
+      description: Remove a widget from a governance board
+      operationId: removeWidget
+      tags:
+        - Widgets
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+        - name: widgetId
+          in: path
+          description: Widget identifier
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Widget removed successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/{boardId}/export:
+    get:
+      summary: Export board data
+      description: Export board metrics and data for reporting
+      operationId: exportBoard
+      tags:
+        - Boards
+      parameters:
+        - name: boardId
+          in: path
+          description: Board identifier
+          required: true
+          schema:
+            type: string
+        - name: format
+          in: query
+          description: Export format
+          required: false
+          schema:
+            type: string
+            enum: [json, csv, pdf]
+            default: json
+        - name: timeRange
+          in: query
+          description: Time range for export
+          required: false
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d, 90d]
+            default: 24h
+      responses:
+        '200':
+          description: Board data exported successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardExport'
+            text/csv:
+              schema:
+                type: string
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0 authentication
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://ai-control-plane-ui/Board.Read: Read governance board data
+            api://ai-control-plane-ui/Board.Write: Modify governance board configuration
+            api://ai-control-plane-ui/Board.Export: Export board data
+
+  schemas:
+    Board:
+      type: object
+      required:
+        - id
+        - name
+        - type
+      properties:
+        id:
+          type: string
+          description: Board unique identifier
+          example: "strategic"
+        name:
+          type: string
+          description: Board display name
+          example: "Strategic Governance Board"
+        type:
+          type: string
+          enum: 
+            - strategic
+            - operational
+            - risk-compliance
+            - resource-optimization
+            - security-posture
+            - innovation-ai
+            - financial-governance
+            - integration-health
+        description:
+          type: string
+          description: Board description
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Widget'
+        refreshInterval:
+          type: integer
+          description: Auto-refresh interval in seconds
+        lastUpdated:
+          type: string
+          format: date-time
+          description: Last data update timestamp
+
+    BoardList:
+      type: object
+      properties:
+        boards:
+          type: array
+          items:
+            $ref: '#/components/schemas/BoardSummary'
+        totalCount:
+          type: integer
+
+    BoardSummary:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+        description:
+          type: string
+        widgetCount:
+          type: integer
+        lastUpdated:
+          type: string
+          format: date-time
+
+    BoardMetrics:
+      type: object
+      properties:
+        boardId:
+          type: string
+        timeRange:
+          type: string
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Metric'
+        timestamp:
+          type: string
+          format: date-time
+
+    Metric:
+      type: object
+      properties:
+        name:
+          type: string
+          description: Metric name
+        value:
+          type: number
+          description: Current metric value
+        unit:
+          type: string
+          description: Metric unit
+        trend:
+          type: string
+          enum: [up, down, stable]
+        changePercentage:
+          type: number
+          description: Change percentage from previous period
+        status:
+          type: string
+          enum: [healthy, warning, critical]
+        threshold:
+          $ref: '#/components/schemas/MetricThreshold'
+
+    MetricThreshold:
+      type: object
+      properties:
+        warning:
+          type: number
+        critical:
+          type: number
+
+    Widget:
+      type: object
+      required:
+        - id
+        - type
+        - title
+      properties:
+        id:
+          type: string
+          description: Widget unique identifier
+        type:
+          type: string
+          enum: [chart, table, metric, alert, timeline]
+          description: Widget type
+        title:
+          type: string
+          description: Widget title
+        position:
+          $ref: '#/components/schemas/WidgetPosition'
+        size:
+          $ref: '#/components/schemas/WidgetSize'
+        dataSource:
+          type: string
+          description: Data source identifier
+        configuration:
+          type: object
+          additionalProperties: true
+          description: Widget-specific configuration
+        refreshInterval:
+          type: integer
+          description: Widget refresh interval in seconds
+
+    WidgetList:
+      type: object
+      properties:
+        widgets:
+          type: array
+          items:
+            $ref: '#/components/schemas/Widget'
+        totalCount:
+          type: integer
+
+    WidgetCreate:
+      type: object
+      required:
+        - type
+        - title
+        - dataSource
+      properties:
+        type:
+          type: string
+          enum: [chart, table, metric, alert, timeline]
+        title:
+          type: string
+        position:
+          $ref: '#/components/schemas/WidgetPosition'
+        size:
+          $ref: '#/components/schemas/WidgetSize'
+        dataSource:
+          type: string
+        configuration:
+          type: object
+          additionalProperties: true
+
+    WidgetUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+        position:
+          $ref: '#/components/schemas/WidgetPosition'
+        size:
+          $ref: '#/components/schemas/WidgetSize'
+        configuration:
+          type: object
+          additionalProperties: true
+        refreshInterval:
+          type: integer
+
+    WidgetPosition:
+      type: object
+      required:
+        - x
+        - y
+      properties:
+        x:
+          type: integer
+          minimum: 0
+          description: X coordinate in grid
+        y:
+          type: integer
+          minimum: 0
+          description: Y coordinate in grid
+
+    WidgetSize:
+      type: object
+      required:
+        - width
+        - height
+      properties:
+        width:
+          type: integer
+          minimum: 1
+          description: Widget width in grid units
+        height:
+          type: integer
+          minimum: 1
+          description: Widget height in grid units
+
+    BoardExport:
+      type: object
+      properties:
+        boardId:
+          type: string
+        format:
+          type: string
+        data:
+          type: object
+          additionalProperties: true
+        exportedAt:
+          type: string
+          format: date-time
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: string
+        traceId:
+          type: string
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Unauthorized:
+      description: Unauthorized - Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Forbidden - Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

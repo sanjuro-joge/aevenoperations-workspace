@@ -1,0 +1,350 @@
+asyncapi: 2.6.0
+info:
+  title: AI Control Plane Orchestration Commands
+  version: 1.0.0
+  description: |
+    Service Bus queue for AI Control Plane orchestration commands.
+    
+    This queue handles orchestration commands from various services:
+    - Patch orchestration commands
+    - Resource provisioning commands
+    - Workflow execution commands
+    - System management commands
+    
+  contact:
+    name: Platform Engineering Team
+    email: platform@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  development:
+    url: dev-acp-servicebus.servicebus.windows.net
+    protocol: amqp
+    description: Development environment Service Bus
+    protocolVersion: "1.0"
+  staging:
+    url: staging-acp-servicebus.servicebus.windows.net
+    protocol: amqp
+    description: Staging environment Service Bus
+    protocolVersion: "1.0"
+  production:
+    url: prod-acp-servicebus.servicebus.windows.net
+    protocol: amqp
+    description: Production environment Service Bus
+    protocolVersion: "1.0"
+
+channels:
+  acp-orchestration-commands:
+    description: Orchestration commands queue
+    publish:
+      summary: Publish orchestration commands
+      operationId: publishOrchestrationCommand
+      message:
+        oneOf:
+          - $ref: '#/components/messages/ExecutePatchCommand'
+          - $ref: '#/components/messages/ProvisionResourceCommand'
+          - $ref: '#/components/messages/ExecuteWorkflowCommand'
+          - $ref: '#/components/messages/StopSystemCommand'
+    
+    subscribe:
+      summary: Subscribe to orchestration commands
+      operationId: subscribeOrchestrationCommand
+      message:
+        oneOf:
+          - $ref: '#/components/messages/ExecutePatchCommand'
+          - $ref: '#/components/messages/ProvisionResourceCommand'
+          - $ref: '#/components/messages/ExecuteWorkflowCommand'
+          - $ref: '#/components/messages/StopSystemCommand'
+
+components:
+  messages:
+    ExecutePatchCommand:
+      name: ExecutePatchCommand
+      title: Execute Patch Command
+      summary: Command to execute a patch deployment
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          commandType:
+            type: string
+            const: "ExecutePatch"
+          priority:
+            type: integer
+            minimum: 1
+            maximum: 10
+          correlationId:
+            type: string
+            format: uuid
+      payload:
+        $ref: '#/components/schemas/ExecutePatchCommandPayload'
+      examples:
+        - headers:
+            commandType: "ExecutePatch"
+            priority: 5
+            correlationId: "11111111-1111-1111-1111-111111111111"
+          payload:
+            commandId: "cmd-20260106-001"
+            systemId: "sap-prod-001"
+            patchIds:
+              - "KB5034441"
+              - "KB5034442"
+            maintenanceWindowId: "maint-20260106-001"
+            rebootPolicy: "immediate"
+            requestedBy: "automation@aevenoperation.com"
+            requestedAt: "2026-01-06T12:00:00Z"
+
+    ProvisionResourceCommand:
+      name: ProvisionResourceCommand
+      title: Provision Resource Command
+      summary: Command to provision a cloud resource
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          commandType:
+            type: string
+            const: "ProvisionResource"
+          priority:
+            type: integer
+          correlationId:
+            type: string
+            format: uuid
+      payload:
+        $ref: '#/components/schemas/ProvisionResourceCommandPayload'
+      examples:
+        - headers:
+            commandType: "ProvisionResource"
+            priority: 7
+            correlationId: "22222222-2222-2222-2222-222222222222"
+          payload:
+            commandId: "cmd-20260106-002"
+            cloudProvider: "azure"
+            resourceType: "virtual-machine"
+            resourceName: "vm-prod-new-001"
+            configuration:
+              size: "Standard_D4s_v3"
+              location: "eastus"
+              osImage: "Ubuntu-20.04"
+            requestedBy: "admin@aevenoperation.com"
+            requestedAt: "2026-01-06T12:30:00Z"
+
+    ExecuteWorkflowCommand:
+      name: ExecuteWorkflowCommand
+      title: Execute Workflow Command
+      summary: Command to execute an automation workflow
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          commandType:
+            type: string
+            const: "ExecuteWorkflow"
+          priority:
+            type: integer
+          correlationId:
+            type: string
+            format: uuid
+      payload:
+        $ref: '#/components/schemas/ExecuteWorkflowCommandPayload'
+      examples:
+        - headers:
+            commandType: "ExecuteWorkflow"
+            priority: 5
+            correlationId: "33333333-3333-3333-3333-333333333333"
+          payload:
+            commandId: "cmd-20260106-003"
+            workflowId: "workflow-backup-001"
+            targetSystems:
+              - "sap-prod-001"
+              - "sap-prod-002"
+            parameters:
+              backupType: "full"
+              retentionDays: 30
+            requestedBy: "scheduler@aevenoperation.com"
+            requestedAt: "2026-01-06T13:00:00Z"
+
+    StopSystemCommand:
+      name: StopSystemCommand
+      title: Stop System Command
+      summary: Command to stop a system gracefully
+      contentType: application/json
+      headers:
+        type: object
+        properties:
+          commandType:
+            type: string
+            const: "StopSystem"
+          priority:
+            type: integer
+          correlationId:
+            type: string
+            format: uuid
+      payload:
+        $ref: '#/components/schemas/StopSystemCommandPayload'
+      examples:
+        - headers:
+            commandType: "StopSystem"
+            priority: 8
+            correlationId: "44444444-4444-4444-4444-444444444444"
+          payload:
+            commandId: "cmd-20260106-004"
+            systemId: "sap-prod-001"
+            graceful: true
+            timeout: 300
+            reason: "Planned maintenance"
+            requestedBy: "admin@aevenoperation.com"
+            requestedAt: "2026-01-06T14:00:00Z"
+
+  schemas:
+    ExecutePatchCommandPayload:
+      type: object
+      required:
+        - commandId
+        - systemId
+        - patchIds
+        - requestedBy
+        - requestedAt
+      properties:
+        commandId:
+          type: string
+          description: Unique command identifier
+        systemId:
+          type: string
+          description: Target system identifier
+        patchIds:
+          type: array
+          items:
+            type: string
+          description: List of patches to apply
+        maintenanceWindowId:
+          type: string
+          description: Associated maintenance window
+        rebootPolicy:
+          type: string
+          enum: [immediate, scheduled, never]
+          default: scheduled
+        requestedBy:
+          type: string
+          description: User or service that requested the command
+        requestedAt:
+          type: string
+          format: date-time
+          description: Command request timestamp
+
+    ProvisionResourceCommandPayload:
+      type: object
+      required:
+        - commandId
+        - cloudProvider
+        - resourceType
+        - resourceName
+        - configuration
+        - requestedBy
+        - requestedAt
+      properties:
+        commandId:
+          type: string
+        cloudProvider:
+          type: string
+          enum: [azure, aws, gcp]
+        resourceType:
+          type: string
+        resourceName:
+          type: string
+        configuration:
+          type: object
+          additionalProperties: true
+        tags:
+          type: object
+          additionalProperties:
+            type: string
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+
+    ExecuteWorkflowCommandPayload:
+      type: object
+      required:
+        - commandId
+        - workflowId
+        - requestedBy
+        - requestedAt
+      properties:
+        commandId:
+          type: string
+        workflowId:
+          type: string
+        targetSystems:
+          type: array
+          items:
+            type: string
+        parameters:
+          type: object
+          additionalProperties: true
+        scheduledTime:
+          type: string
+          format: date-time
+          description: Optional scheduled execution time
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+
+    StopSystemCommandPayload:
+      type: object
+      required:
+        - commandId
+        - systemId
+        - requestedBy
+        - requestedAt
+      properties:
+        commandId:
+          type: string
+        systemId:
+          type: string
+        graceful:
+          type: boolean
+          default: true
+        timeout:
+          type: integer
+          description: Timeout in seconds for graceful shutdown
+        reason:
+          type: string
+          description: Reason for stopping the system
+        requestedBy:
+          type: string
+        requestedAt:
+          type: string
+          format: date-time
+
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory authentication
+      flows:
+        clientCredentials:
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            https://{namespace}.servicebus.windows.net/.default: Default scope for Service Bus
+    
+    ManagedIdentity:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Azure Managed Identity
+
+tags:
+  - name: orchestration
+    description: Orchestration commands
+  - name: patching
+    description: Patching commands
+  - name: provisioning
+    description: Resource provisioning commands
+  - name: workflows
+    description: Workflow execution commands

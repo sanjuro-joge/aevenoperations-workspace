@@ -1,0 +1,339 @@
+asyncapi: 2.6.0
+info:
+  title: AISolution Compliance Events
+  version: 1.0.0
+  description: |
+    Event Grid topic for AISolution compliance events.
+    
+    This topic publishes compliance analysis events including:
+    - Compliance analysis completed
+    - Compliance violations detected
+    - Remediation recommendations
+    
+  contact:
+    name: AISolution Team
+    email: aisolution@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  development:
+    url: dev-aisolution-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Development environment Event Grid topic
+  staging:
+    url: staging-aisolution-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Staging environment Event Grid topic
+  production:
+    url: prod-aisolution-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Production environment Event Grid topic
+
+channels:
+  aisolution-compliance-events:
+    description: AISolution compliance events channel
+    subscribe:
+      summary: Subscribe to compliance events
+      operationId: subscribeComplianceEvents
+      message:
+        oneOf:
+          - $ref: '#/components/messages/ComplianceAnalysisCompleted'
+          - $ref: '#/components/messages/ComplianceViolationDetected'
+          - $ref: '#/components/messages/RemediationRecommended'
+
+components:
+  messages:
+    ComplianceAnalysisCompleted:
+      name: ComplianceAnalysisCompleted
+      title: Compliance Analysis Completed Event
+      summary: Published when a compliance analysis job completes
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ComplianceAnalysisCompletedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.AISolution.ComplianceAnalysisCompleted"
+            subject: "/compliance/analysis/job-20260106-001"
+            eventTime: "2026-01-06T13:00:00Z"
+            id: "990e8400-e29b-41d4-a716-446655440004"
+            data:
+              analysisId: "job-20260106-001"
+              cloudProvider: "azure"
+              resourcesAnalyzed: 250
+              complianceScore: 87.5
+              violationsFound: 15
+              criticalViolations: 2
+              startTime: "2026-01-06T12:00:00Z"
+              endTime: "2026-01-06T13:00:00Z"
+              frameworks:
+                - "GDPR"
+                - "DORA"
+                - "NIS2"
+              status: "completed"
+            dataVersion: "1.0"
+
+    ComplianceViolationDetected:
+      name: ComplianceViolationDetected
+      title: Compliance Violation Detected Event
+      summary: Published when a compliance violation is detected during analysis
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ComplianceViolationDetectedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.AISolution.ComplianceViolationDetected"
+            subject: "/compliance/violations/violation-12345"
+            eventTime: "2026-01-06T12:30:00Z"
+            id: "aa0e8400-e29b-41d4-a716-446655440005"
+            data:
+              violationId: "violation-12345"
+              analysisId: "job-20260106-001"
+              resourceId: "/subscriptions/xxx/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/proddata"
+              resourceType: "Microsoft.Storage/storageAccounts"
+              severity: "critical"
+              framework: "GDPR"
+              requirement: "Data encryption at rest required"
+              description: "Storage account does not have encryption enabled"
+              detectedAt: "2026-01-06T12:30:00Z"
+              cloudProvider: "azure"
+              region: "eastus"
+            dataVersion: "1.0"
+
+    RemediationRecommended:
+      name: RemediationRecommended
+      title: Remediation Recommended Event
+      summary: Published when AI system recommends remediation actions
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/RemediationRecommendedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.AISolution.RemediationRecommended"
+            subject: "/compliance/remediation/rec-12345"
+            eventTime: "2026-01-06T12:35:00Z"
+            id: "bb0e8400-e29b-41d4-a716-446655440006"
+            data:
+              recommendationId: "rec-12345"
+              violationId: "violation-12345"
+              resourceId: "/subscriptions/xxx/resourceGroups/rg-prod/providers/Microsoft.Storage/storageAccounts/proddata"
+              severity: "critical"
+              recommendation: "Enable storage account encryption"
+              automatable: true
+              estimatedEffort: "low"
+              actions:
+                - type: "terraform"
+                  description: "Add encryption configuration to storage account"
+                  script: "terraform apply -var=enable_encryption=true"
+                - type: "azure-cli"
+                  description: "Enable encryption via Azure CLI"
+                  command: "az storage account update --encryption-services blob --name proddata --resource-group rg-prod"
+              priority: 1
+            dataVersion: "1.0"
+
+  schemas:
+    ComplianceAnalysisCompletedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.AISolution.ComplianceAnalysisCompleted"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - analysisId
+            - cloudProvider
+            - resourcesAnalyzed
+            - complianceScore
+            - violationsFound
+            - status
+          properties:
+            analysisId:
+              type: string
+            cloudProvider:
+              type: string
+              enum: [azure, aws, gcp]
+            resourcesAnalyzed:
+              type: integer
+            complianceScore:
+              type: number
+              minimum: 0
+              maximum: 100
+            violationsFound:
+              type: integer
+            criticalViolations:
+              type: integer
+            startTime:
+              type: string
+              format: date-time
+            endTime:
+              type: string
+              format: date-time
+            frameworks:
+              type: array
+              items:
+                type: string
+              example: ["GDPR", "DORA", "NIS2"]
+            status:
+              type: string
+              enum: [completed, failed, partial]
+        dataVersion:
+          type: string
+
+    ComplianceViolationDetectedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.AISolution.ComplianceViolationDetected"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - violationId
+            - resourceId
+            - severity
+            - framework
+            - requirement
+            - detectedAt
+          properties:
+            violationId:
+              type: string
+            analysisId:
+              type: string
+            resourceId:
+              type: string
+            resourceType:
+              type: string
+            severity:
+              type: string
+              enum: [critical, high, medium, low]
+            framework:
+              type: string
+              example: "GDPR"
+            requirement:
+              type: string
+            description:
+              type: string
+            detectedAt:
+              type: string
+              format: date-time
+            cloudProvider:
+              type: string
+              enum: [azure, aws, gcp]
+            region:
+              type: string
+        dataVersion:
+          type: string
+
+    RemediationRecommendedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.AISolution.RemediationRecommended"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - recommendationId
+            - violationId
+            - resourceId
+            - severity
+            - recommendation
+          properties:
+            recommendationId:
+              type: string
+            violationId:
+              type: string
+            resourceId:
+              type: string
+            severity:
+              type: string
+              enum: [critical, high, medium, low]
+            recommendation:
+              type: string
+            automatable:
+              type: boolean
+            estimatedEffort:
+              type: string
+              enum: [low, medium, high]
+            actions:
+              type: array
+              items:
+                type: object
+                properties:
+                  type:
+                    type: string
+                  description:
+                    type: string
+                  script:
+                    type: string
+                  command:
+                    type: string
+            priority:
+              type: integer
+              minimum: 1
+              maximum: 5
+        dataVersion:
+          type: string
+
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory authentication
+      flows:
+        clientCredentials:
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            https://eventgrid.azure.net/.default: Default scope for Event Grid
+
+tags:
+  - name: compliance
+    description: Compliance events
+  - name: ai-analysis
+    description: AI-powered analysis events

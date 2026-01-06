@@ -1,0 +1,540 @@
+openapi: 3.0.0
+info:
+  title: AI Control Plane Configuration API
+  version: 1.0.0
+  description: |
+    Configuration management API for the AI Control Plane platform.
+    
+    This API provides comprehensive configuration management capabilities including:
+    - Application configuration management
+    - Environment-specific settings
+    - Feature flags and toggles
+    - Configuration validation and versioning
+    
+  contact:
+    name: Platform Engineering Team
+    email: platform@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-acp.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-acp.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-acp.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Configuration
+    description: Configuration management operations
+  - name: Feature Flags
+    description: Feature flag management
+  - name: Validation
+    description: Configuration validation operations
+
+paths:
+  /configuration:
+    get:
+      summary: Get all configurations
+      description: Retrieve all configuration settings for the current environment
+      operationId: getConfigurations
+      tags:
+        - Configuration
+      parameters:
+        - name: environment
+          in: query
+          description: Filter by environment
+          required: false
+          schema:
+            type: string
+            enum: [development, staging, production]
+        - name: scope
+          in: query
+          description: Filter by configuration scope
+          required: false
+          schema:
+            type: string
+            enum: [global, project, service]
+      responses:
+        '200':
+          description: Configuration settings retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConfigurationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /configuration/{key}:
+    get:
+      summary: Get configuration by key
+      description: Retrieve a specific configuration setting by its key
+      operationId: getConfiguration
+      tags:
+        - Configuration
+      parameters:
+        - name: key
+          in: path
+          description: Configuration key
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Configuration setting retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configuration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    put:
+      summary: Update configuration
+      description: Update a specific configuration setting
+      operationId: updateConfiguration
+      tags:
+        - Configuration
+      parameters:
+        - name: key
+          in: path
+          description: Configuration key
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigurationUpdate'
+      responses:
+        '200':
+          description: Configuration updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Configuration'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    delete:
+      summary: Delete configuration
+      description: Delete a specific configuration setting
+      operationId: deleteConfiguration
+      tags:
+        - Configuration
+      parameters:
+        - name: key
+          in: path
+          description: Configuration key
+          required: true
+          schema:
+            type: string
+      responses:
+        '204':
+          description: Configuration deleted successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /configuration/validate:
+    post:
+      summary: Validate configuration
+      description: Validate configuration settings before applying
+      operationId: validateConfiguration
+      tags:
+        - Validation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ConfigurationValidationRequest'
+      responses:
+        '200':
+          description: Configuration validation result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /feature-flags:
+    get:
+      summary: List all feature flags
+      description: Retrieve all feature flags and their current state
+      operationId: listFeatureFlags
+      tags:
+        - Feature Flags
+      parameters:
+        - name: enabled
+          in: query
+          description: Filter by enabled state
+          required: false
+          schema:
+            type: boolean
+      responses:
+        '200':
+          description: Feature flags retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlagList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /feature-flags/{name}:
+    get:
+      summary: Get feature flag
+      description: Retrieve a specific feature flag by name
+      operationId: getFeatureFlag
+      tags:
+        - Feature Flags
+      parameters:
+        - name: name
+          in: path
+          description: Feature flag name
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Feature flag retrieved successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlag'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    patch:
+      summary: Toggle feature flag
+      description: Enable or disable a feature flag
+      operationId: toggleFeatureFlag
+      tags:
+        - Feature Flags
+      parameters:
+        - name: name
+          in: path
+          description: Feature flag name
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeatureFlagToggle'
+      responses:
+        '200':
+          description: Feature flag toggled successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FeatureFlag'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0 authentication
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            api://ai-control-plane/Configuration.Read: Read configuration settings
+            api://ai-control-plane/Configuration.Write: Modify configuration settings
+            api://ai-control-plane/Configuration.Delete: Delete configuration settings
+
+  schemas:
+    Configuration:
+      type: object
+      required:
+        - key
+        - value
+        - scope
+      properties:
+        key:
+          type: string
+          description: Configuration key
+          example: "app.maxRetries"
+        value:
+          type: string
+          description: Configuration value
+          example: "3"
+        scope:
+          type: string
+          enum: [global, project, service]
+          description: Configuration scope
+        environment:
+          type: string
+          enum: [development, staging, production]
+          description: Target environment
+        description:
+          type: string
+          description: Configuration description
+        metadata:
+          type: object
+          additionalProperties: true
+          description: Additional metadata
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+        version:
+          type: integer
+          description: Configuration version
+
+    ConfigurationList:
+      type: object
+      properties:
+        configurations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Configuration'
+        totalCount:
+          type: integer
+          description: Total number of configurations
+
+    ConfigurationUpdate:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          type: string
+          description: New configuration value
+        description:
+          type: string
+          description: Updated description
+
+    ConfigurationValidationRequest:
+      type: object
+      required:
+        - configurations
+      properties:
+        configurations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Configuration'
+
+    ValidationResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+          description: Overall validation result
+        errors:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationError'
+        warnings:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValidationWarning'
+
+    ValidationError:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Configuration key with error
+        message:
+          type: string
+          description: Error message
+        severity:
+          type: string
+          enum: [error, critical]
+
+    ValidationWarning:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Configuration key with warning
+        message:
+          type: string
+          description: Warning message
+
+    FeatureFlag:
+      type: object
+      required:
+        - name
+        - enabled
+      properties:
+        name:
+          type: string
+          description: Feature flag name
+          example: "newDashboardUI"
+        enabled:
+          type: boolean
+          description: Whether the feature is enabled
+        description:
+          type: string
+          description: Feature description
+        rolloutPercentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Percentage rollout
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    FeatureFlagList:
+      type: object
+      properties:
+        featureFlags:
+          type: array
+          items:
+            $ref: '#/components/schemas/FeatureFlag'
+        totalCount:
+          type: integer
+
+    FeatureFlagToggle:
+      type: object
+      required:
+        - enabled
+      properties:
+        enabled:
+          type: boolean
+          description: New enabled state
+        rolloutPercentage:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Rollout percentage
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+      properties:
+        code:
+          type: string
+          description: Error code
+        message:
+          type: string
+          description: Error message
+        details:
+          type: string
+          description: Additional error details
+        traceId:
+          type: string
+          description: Request trace ID for debugging
+
+  responses:
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "BAD_REQUEST"
+            message: "Invalid request parameters"
+            traceId: "00-1234567890abcdef-1234567890abcdef-01"
+
+    Unauthorized:
+      description: Unauthorized - Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "UNAUTHORIZED"
+            message: "Authentication required"
+            traceId: "00-1234567890abcdef-1234567890abcdef-01"
+
+    Forbidden:
+      description: Forbidden - Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "FORBIDDEN"
+            message: "Insufficient permissions"
+            traceId: "00-1234567890abcdef-1234567890abcdef-01"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "NOT_FOUND"
+            message: "Configuration not found"
+            traceId: "00-1234567890abcdef-1234567890abcdef-01"
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: "INTERNAL_ERROR"
+            message: "An unexpected error occurred"
+            traceId: "00-1234567890abcdef-1234567890abcdef-01"

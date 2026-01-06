@@ -1,0 +1,398 @@
+asyncapi: 2.6.0
+info:
+  title: AI Control Plane Governance Events
+  version: 1.0.0
+  description: |
+    Event Grid topic for AI Control Plane governance events.
+    
+    This topic publishes governance-related events including:
+    - Policy violations
+    - Deployment completions
+    - Compliance status changes
+    - Governance workflow events
+    
+  contact:
+    name: Platform Engineering Team
+    email: platform@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  development:
+    url: dev-acp-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Development environment Event Grid topic
+  staging:
+    url: staging-acp-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Staging environment Event Grid topic
+  production:
+    url: prod-acp-events.eastus-1.eventgrid.azure.net
+    protocol: https
+    description: Production environment Event Grid topic
+
+channels:
+  acp-governance-events:
+    description: Governance events channel
+    subscribe:
+      summary: Subscribe to governance events
+      operationId: subscribeGovernanceEvents
+      message:
+        oneOf:
+          - $ref: '#/components/messages/PolicyViolation'
+          - $ref: '#/components/messages/DeploymentCompleted'
+          - $ref: '#/components/messages/ComplianceStatusChanged'
+          - $ref: '#/components/messages/PolicyCreated'
+          - $ref: '#/components/messages/PolicyUpdated'
+          - $ref: '#/components/messages/PolicyDeleted'
+
+components:
+  messages:
+    PolicyViolation:
+      name: PolicyViolation
+      title: Policy Violation Event
+      summary: Published when a policy violation is detected
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PolicyViolationPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.ACP.PolicyViolation"
+            subject: "/policies/security-001/violations/12345"
+            eventTime: "2026-01-06T10:30:00Z"
+            id: "550e8400-e29b-41d4-a716-446655440000"
+            data:
+              policyId: "security-001"
+              policyName: "Require TLS 1.3"
+              violationId: "12345"
+              resourceId: "/subscriptions/xxx/resourceGroups/rg-prod/providers/Microsoft.Web/sites/app1"
+              resourceType: "Microsoft.Web/sites"
+              severity: "high"
+              description: "Resource is using TLS 1.2 instead of required TLS 1.3"
+              detectedAt: "2026-01-06T10:30:00Z"
+              environment: "production"
+            dataVersion: "1.0"
+
+    DeploymentCompleted:
+      name: DeploymentCompleted
+      title: Deployment Completed Event
+      summary: Published when a deployment completes successfully
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/DeploymentCompletedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.ACP.DeploymentCompleted"
+            subject: "/deployments/deploy-20260106-001"
+            eventTime: "2026-01-06T11:00:00Z"
+            id: "660e8400-e29b-41d4-a716-446655440001"
+            data:
+              deploymentId: "deploy-20260106-001"
+              deploymentName: "Production Release v2.5.0"
+              status: "succeeded"
+              startTime: "2026-01-06T10:00:00Z"
+              endTime: "2026-01-06T11:00:00Z"
+              duration: 3600
+              resourcesDeployed: 15
+              environment: "production"
+              triggeredBy: "user@aevenoperation.com"
+            dataVersion: "1.0"
+
+    ComplianceStatusChanged:
+      name: ComplianceStatusChanged
+      title: Compliance Status Changed Event
+      summary: Published when resource compliance status changes
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/ComplianceStatusChangedPayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.ACP.ComplianceStatusChanged"
+            subject: "/resources/vm-prod-001/compliance"
+            eventTime: "2026-01-06T12:00:00Z"
+            id: "770e8400-e29b-41d4-a716-446655440002"
+            data:
+              resourceId: "/subscriptions/xxx/resourceGroups/rg-prod/providers/Microsoft.Compute/virtualMachines/vm-prod-001"
+              resourceType: "Microsoft.Compute/virtualMachines"
+              previousStatus: "non-compliant"
+              currentStatus: "compliant"
+              changedAt: "2026-01-06T12:00:00Z"
+              reason: "Required security patches applied"
+              affectedPolicies:
+                - "security-001"
+                - "patching-baseline"
+            dataVersion: "1.0"
+
+    PolicyCreated:
+      name: PolicyCreated
+      title: Policy Created Event
+      summary: Published when a new policy is created
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PolicyLifecyclePayload'
+      examples:
+        - payload:
+            eventType: "Microsoft.ACP.PolicyCreated"
+            subject: "/policies/network-security-005"
+            eventTime: "2026-01-06T09:00:00Z"
+            id: "880e8400-e29b-41d4-a716-446655440003"
+            data:
+              policyId: "network-security-005"
+              policyName: "Restrict Public IP Access"
+              scope: "project"
+              status: "active"
+              createdBy: "admin@aevenoperation.com"
+              createdAt: "2026-01-06T09:00:00Z"
+            dataVersion: "1.0"
+
+    PolicyUpdated:
+      name: PolicyUpdated
+      title: Policy Updated Event
+      summary: Published when a policy is updated
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PolicyLifecyclePayload'
+
+    PolicyDeleted:
+      name: PolicyDeleted
+      title: Policy Deleted Event
+      summary: Published when a policy is deleted
+      contentType: application/json
+      payload:
+        $ref: '#/components/schemas/PolicyLifecyclePayload'
+
+  schemas:
+    PolicyViolationPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.ACP.PolicyViolation"
+        subject:
+          type: string
+          description: Event subject path
+        eventTime:
+          type: string
+          format: date-time
+          description: Event generation time
+        id:
+          type: string
+          format: uuid
+          description: Unique event ID
+        data:
+          type: object
+          required:
+            - policyId
+            - policyName
+            - violationId
+            - resourceId
+            - severity
+            - detectedAt
+          properties:
+            policyId:
+              type: string
+            policyName:
+              type: string
+            violationId:
+              type: string
+            resourceId:
+              type: string
+            resourceType:
+              type: string
+            severity:
+              type: string
+              enum: [critical, high, medium, low]
+            description:
+              type: string
+            detectedAt:
+              type: string
+              format: date-time
+            environment:
+              type: string
+        dataVersion:
+          type: string
+          description: Schema version
+
+    DeploymentCompletedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.ACP.DeploymentCompleted"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - deploymentId
+            - status
+            - startTime
+            - endTime
+          properties:
+            deploymentId:
+              type: string
+            deploymentName:
+              type: string
+            status:
+              type: string
+              enum: [succeeded, failed, partial]
+            startTime:
+              type: string
+              format: date-time
+            endTime:
+              type: string
+              format: date-time
+            duration:
+              type: integer
+              description: Duration in seconds
+            resourcesDeployed:
+              type: integer
+            environment:
+              type: string
+            triggeredBy:
+              type: string
+        dataVersion:
+          type: string
+
+    ComplianceStatusChangedPayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          const: "Microsoft.ACP.ComplianceStatusChanged"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - resourceId
+            - previousStatus
+            - currentStatus
+            - changedAt
+          properties:
+            resourceId:
+              type: string
+            resourceType:
+              type: string
+            previousStatus:
+              type: string
+              enum: [compliant, non-compliant, unknown]
+            currentStatus:
+              type: string
+              enum: [compliant, non-compliant, unknown]
+            changedAt:
+              type: string
+              format: date-time
+            reason:
+              type: string
+            affectedPolicies:
+              type: array
+              items:
+                type: string
+        dataVersion:
+          type: string
+
+    PolicyLifecyclePayload:
+      type: object
+      required:
+        - eventType
+        - subject
+        - eventTime
+        - id
+        - data
+        - dataVersion
+      properties:
+        eventType:
+          type: string
+          enum:
+            - "Microsoft.ACP.PolicyCreated"
+            - "Microsoft.ACP.PolicyUpdated"
+            - "Microsoft.ACP.PolicyDeleted"
+        subject:
+          type: string
+        eventTime:
+          type: string
+          format: date-time
+        id:
+          type: string
+          format: uuid
+        data:
+          type: object
+          required:
+            - policyId
+            - policyName
+          properties:
+            policyId:
+              type: string
+            policyName:
+              type: string
+            scope:
+              type: string
+              enum: [workspace, project, resource]
+            status:
+              type: string
+              enum: [active, draft, archived]
+            createdBy:
+              type: string
+            createdAt:
+              type: string
+              format: date-time
+            updatedBy:
+              type: string
+            updatedAt:
+              type: string
+              format: date-time
+        dataVersion:
+          type: string
+
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory authentication
+      flows:
+        clientCredentials:
+          tokenUrl: https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token
+          scopes:
+            https://eventgrid.azure.net/.default: Default scope for Event Grid
+
+tags:
+  - name: governance
+    description: Governance events
+  - name: compliance
+    description: Compliance events
+  - name: policy
+    description: Policy events
