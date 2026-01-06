@@ -66,6 +66,7 @@ Policies, standards, and contribution guidelines
 
 ### [Reference](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference)
 APIs, CLIs, and technical reference
+- [API Contracts](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Contracts) - Complete API contract registry
 - [API Reference](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Reference) - API documentation
 - [Repository Manifest](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest) - repos.json schema and usage
 - [CLI Tools](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference#cli-tools) - Command-line tools
@@ -87,6 +88,17 @@ Features, releases, and changelog
 | [REPOSITORY_GUIDE.md](docs/REPOSITORY_GUIDE.md) | Repository management guide | `docs/` |
 
 > **Also see**: [System Architecture (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/System-Overview) for high-level overview
+
+### API Documentation & Contracts
+| Document | Description | Location |
+|----------|-------------|----------|
+| [API Inventory (Phase 1)](docs/api/API-INVENTORY-PHASE1.md) | Complete API inventory across all 5 projects | `docs/api/` |
+| [API Inventory JSON](docs/api/api-inventory.json) | Machine-readable structured API inventory | `docs/api/` |
+| [Policy API v1](docs/api/policy-api-v1.yaml) | OpenAPI spec for Policy Management API | `docs/api/` |
+| [Orchestration API v1](docs/api/orchestration-api-v1.yaml) | OpenAPI spec for Orchestration API | `docs/api/` |
+| [Dashboard API v1](docs/api/dashboard-api-v1.yaml) | OpenAPI spec for Dashboard API | `docs/api/` |
+
+> **Also see**: [API Contracts (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Contracts) for detailed API documentation with examples
 
 ### Automation & Operations
 | Document | Description | Location |
@@ -169,9 +181,11 @@ Features, releases, and changelog
 3. 📖 [Repository Guidelines (docs)](docs/REPOSITORY_GUIDELINES.md)
 
 ### "I need API/CLI reference"
-1. 📖 [API Reference (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Reference)
-2. 🔧 [CLI Tools (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference#cli-tools)
-3. 📋 [Validation CLI (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/CLI-Tools/Validation-CLI)
+1. 📋 [API Inventory (Phase 1)](docs/api/API-INVENTORY-PHASE1.md) - Complete inventory of all 23 APIs
+2. 📖 [API Contracts (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Contracts) - Detailed API contracts
+3. 🔧 [API Reference (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Reference) - API documentation
+4. 📋 [CLI Tools (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference#cli-tools) - Command-line tools
+5. 🔍 [Validation CLI (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/CLI-Tools/Validation-CLI) - Validation tools
 
 ---
 

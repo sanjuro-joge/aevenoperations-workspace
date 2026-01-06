@@ -1,0 +1,724 @@
+{
+  "metadata": {
+    "title": "AI Control Plane Workspace - API Inventory",
+    "description": "Comprehensive inventory of all APIs across 5 workspace projects",
+    "version": "1.0.0",
+    "lastUpdated": "2026-01-06",
+    "purpose": "Phase 1 deliverable for BA-004 Integration Transparency",
+    "issueReference": "#36 - Document API Contracts for BA-004 Integration Transparency",
+    "totalApis": 22,
+    "projects": 5
+  },
+  "projects": [
+    {
+      "id": "ai-control-plane",
+      "name": "AI Solution Control Plane",
+      "type": "core",
+      "description": "Central governance platform providing AI-powered policy enforcement and multi-cloud orchestration",
+      "techStack": [".NET 9", "Azure SQL", "Azure Key Vault", "Event Grid", "Service Bus"],
+      "authentication": {
+        "primary": "Azure AD OAuth 2.0",
+        "mechanisms": ["OAuth 2.0", "RBAC", "Managed Identity"]
+      },
+      "apis": [
+        {
+          "id": "policy-api-v1",
+          "name": "Policy Management API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-acp.azurewebsites.net/api/v1/policies",
+          "status": "stable",
+          "documentation": {
+            "openapi": "docs/api/policy-api-v1.yaml",
+            "wiki": "wiki/Reference/API-Contracts.md#11-policy-management-api-v1",
+            "status": "complete"
+          },
+          "consumers": ["ai-control-plane-ui", "AISolution", "vmpatching"],
+          "endpoints": [
+            {
+              "path": "/api/v1/policies",
+              "method": "GET",
+              "description": "List all policies with filtering",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/policies/{id}",
+              "method": "GET",
+              "description": "Get specific policy details",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/policies",
+              "method": "POST",
+              "description": "Create new policy",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/policies/{id}",
+              "method": "PUT",
+              "description": "Update existing policy",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/policies/{id}",
+              "method": "DELETE",
+              "description": "Delete policy",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "orchestration-api-v1",
+          "name": "Orchestration API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-acp.azurewebsites.net/api/v1/orchestration",
+          "status": "stable",
+          "documentation": {
+            "openapi": "docs/api/orchestration-api-v1.yaml",
+            "wiki": "wiki/Reference/API-Contracts.md#12-orchestration-api-v1",
+            "status": "complete"
+          },
+          "consumers": ["vmpatching", "AISolution"],
+          "endpoints": [
+            {
+              "path": "/api/v1/orchestration/workflows",
+              "method": "POST",
+              "description": "Trigger new workflow",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/orchestration/workflows/{workflowId}",
+              "method": "GET",
+              "description": "Get workflow status",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/orchestration/workflows/{workflowId}",
+              "method": "DELETE",
+              "description": "Cancel workflow",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "configuration-api-v1",
+          "name": "Configuration API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-acp.azurewebsites.net/api/v1/config",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#13-configuration-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane-ui", "AISolution", "vmpatching", "control-plane-docs-service"],
+          "endpoints": [
+            {
+              "path": "/api/v1/config/{projectId}",
+              "method": "GET",
+              "description": "Get project configuration",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "acp-governance-events",
+          "name": "Governance Events Topic",
+          "type": "Event Grid",
+          "direction": "publish",
+          "status": "stable",
+          "documentation": {
+            "wiki": "wiki/Reference/API-Contracts.md#14-event-grid-topics-published",
+            "status": "complete"
+          },
+          "subscribers": ["AISolution", "vmpatching", "ai-control-plane-ui"],
+          "eventTypes": [
+            {
+              "type": "PolicyViolation",
+              "description": "Published when policy violation detected",
+              "schema": "documented"
+            },
+            {
+              "type": "DeploymentCompleted",
+              "description": "Published when deployment completes",
+              "schema": "documented"
+            }
+          ]
+        }
+      ],
+      "queues": [
+        {
+          "id": "acp-orchestration-commands",
+          "name": "Orchestration Commands Queue",
+          "type": "Service Bus",
+          "direction": "consume",
+          "status": "stable",
+          "documentation": {
+            "wiki": "wiki/Reference/API-Contracts.md#15-service-bus-queues-consumed",
+            "status": "complete"
+          },
+          "publishers": ["vmpatching", "AISolution"],
+          "messageTypes": [
+            {
+              "type": "OrchestrationCommand",
+              "description": "Commands for workflow orchestration",
+              "schema": "documented"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ai-control-plane-ui",
+      "name": "AI Control Plane UI",
+      "type": "service",
+      "description": "User interface providing governance dashboards and real-time monitoring",
+      "techStack": ["React", "TypeScript", "WebSockets", "MSAL.js"],
+      "authentication": {
+        "primary": "Azure AD OAuth 2.0",
+        "mechanisms": ["OAuth 2.0 (MSAL.js)", "WebSocket Bearer Token"]
+      },
+      "apis": [
+        {
+          "id": "dashboard-api-v1",
+          "name": "Dashboard API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-acp-ui.azurewebsites.net/api/v1/dashboard",
+          "status": "stable",
+          "documentation": {
+            "openapi": "docs/api/dashboard-api-v1.yaml",
+            "wiki": "wiki/Reference/API-Contracts.md#21-dashboard-api-v1",
+            "status": "complete"
+          },
+          "consumers": ["Frontend application", "External monitoring tools"],
+          "endpoints": [
+            {
+              "path": "/api/v1/dashboard/overview",
+              "method": "GET",
+              "description": "Get high-level platform overview",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "governance-boards-api-v1",
+          "name": "Governance Boards API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-acp-ui.azurewebsites.net/api/v1/boards",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#22-governance-boards-api",
+            "status": "partial"
+          },
+          "consumers": ["Frontend application"],
+          "boards": [
+            "Strategic Governance Board",
+            "Operational Governance Board",
+            "Risk & Compliance Board",
+            "Resource Optimization Board",
+            "Security Posture Board",
+            "Innovation & AI Board",
+            "Financial Governance Board",
+            "Integration Health Board"
+          ],
+          "endpoints": [
+            {
+              "path": "/api/v1/boards/{boardType}",
+              "method": "GET",
+              "description": "Get board data for specific governance board",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "websocket-api",
+          "name": "Real-Time Updates WebSocket",
+          "version": "1.0",
+          "type": "WebSocket",
+          "baseUrl": "wss://{env}-acp-ui.azurewebsites.net/ws",
+          "status": "stable",
+          "documentation": {
+            "openapi": "n/a",
+            "wiki": "wiki/Reference/API-Contracts.md#23-websocket-connections",
+            "status": "complete"
+          },
+          "consumers": ["Frontend application"],
+          "features": [
+            "Policy violations",
+            "Deployment status changes",
+            "Compliance score changes",
+            "System health alerts"
+          ],
+          "authentication": "Azure AD OAuth 2.0 bearer token via WebSocket subprotocol"
+        }
+      ],
+      "events": [],
+      "queues": []
+    },
+    {
+      "id": "AISolution",
+      "name": "AI Solution",
+      "type": "core",
+      "description": "Multi-cloud AI solution platform providing model management and inference capabilities",
+      "techStack": [".NET 9", "Cosmos DB", "Azure OpenAI"],
+      "authentication": {
+        "primary": "Azure AD OAuth 2.0",
+        "mechanisms": ["OAuth 2.0", "RBAC", "Managed Identity"]
+      },
+      "apis": [
+        {
+          "id": "ai-model-api-v1",
+          "name": "AI Model Management API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-aisolution.azurewebsites.net/api/v1/models",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#31-ai-model-management-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane-ui", "External ML pipelines"],
+          "endpoints": [
+            {
+              "path": "/api/v1/models",
+              "method": "GET",
+              "description": "List all AI models",
+              "authentication": "Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/models/{id}/deploy",
+              "method": "POST",
+              "description": "Deploy AI model to environment",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "inference-api-v1",
+          "name": "Inference API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-aisolution.azurewebsites.net/api/v1/inference",
+          "status": "stable",
+          "rateLimit": "1000 requests/hour",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#32-inference-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane", "External applications"],
+          "endpoints": [
+            {
+              "path": "/api/v1/inference/completions",
+              "method": "POST",
+              "description": "Generate AI completions for prompts",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "multicloud-resources-api-v1",
+          "name": "Multi-Cloud Resource API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-aisolution.azurewebsites.net/api/v1/resources",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#34-multi-cloud-resource-apis",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane", "vmpatching"],
+          "endpoints": [
+            {
+              "path": "/api/v1/resources",
+              "method": "GET",
+              "description": "List cloud resources across Azure/AWS/GCP",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "aisolution-compliance-events",
+          "name": "Compliance Events Topic",
+          "type": "Event Grid",
+          "direction": "publish",
+          "status": "stable",
+          "documentation": {
+            "wiki": "wiki/Reference/API-Contracts.md#33-compliance-event-publishing",
+            "status": "complete"
+          },
+          "subscribers": ["ai-control-plane"],
+          "eventTypes": [
+            {
+              "type": "ComplianceAnalysisCompleted",
+              "description": "Published when compliance analysis completes",
+              "schema": "documented"
+            }
+          ]
+        }
+      ],
+      "queues": []
+    },
+    {
+      "id": "vmpatching",
+      "name": "VM Patching Operations",
+      "type": "operations",
+      "description": "VM patching automation and SAP infrastructure operations platform",
+      "techStack": ["PowerShell 7", "Python", "Azure Automation"],
+      "authentication": {
+        "primary": "Managed Identity",
+        "mechanisms": ["Managed Identity", "Azure AD OAuth 2.0", "RBAC"]
+      },
+      "apis": [
+        {
+          "id": "sap-automation-api-v1",
+          "name": "SAP Automation Orchestration API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-vmpatching.azurewebsites.net/api/v1/sap",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#41-sap-automation-orchestration-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane"],
+          "endpoints": [
+            {
+              "path": "/api/v1/sap/maintenance",
+              "method": "POST",
+              "description": "Trigger SAP maintenance workflow",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "patch-status-api-v1",
+          "name": "Patch Status API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-vmpatching.azurewebsites.net/api/v1/patches",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#42-patch-status-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane", "ai-control-plane-ui"],
+          "endpoints": [
+            {
+              "path": "/api/v1/patches/status",
+              "method": "GET",
+              "description": "Get patch status for system",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "runbook-execution-api-v1",
+          "name": "Runbook Execution API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-vmpatching.azurewebsites.net/api/v1/runbooks",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#43-runbook-execution-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane"],
+          "endpoints": [
+            {
+              "path": "/api/v1/runbooks/execute",
+              "method": "POST",
+              "description": "Execute runbook with parameters",
+              "authentication": "Azure AD OAuth 2.0"
+            }
+          ]
+        }
+      ],
+      "events": [
+        {
+          "id": "vmpatching-status-events",
+          "name": "Status Events Topic",
+          "type": "Event Grid",
+          "direction": "publish",
+          "status": "stable",
+          "documentation": {
+            "wiki": "wiki/Reference/API-Contracts.md#44-integration-with-ai-control-plane",
+            "status": "partial"
+          },
+          "subscribers": ["ai-control-plane"],
+          "eventTypes": [
+            {
+              "type": "PatchCompleted",
+              "description": "Published when patch operation completes",
+              "schema": "partial"
+            },
+            {
+              "type": "MaintenanceCompleted",
+              "description": "Published when SAP maintenance completes",
+              "schema": "partial"
+            }
+          ]
+        }
+      ],
+      "queues": [
+        {
+          "id": "acp-orchestration-commands-subscriber",
+          "name": "Orchestration Commands Queue (Subscriber)",
+          "type": "Service Bus",
+          "direction": "consume",
+          "status": "stable",
+          "documentation": {
+            "wiki": "wiki/Reference/API-Contracts.md#44-integration-with-ai-control-plane",
+            "status": "partial"
+          },
+          "publishers": ["ai-control-plane"],
+          "messageTypes": [
+            {
+              "type": "OrchestrationCommand",
+              "description": "Commands from control plane orchestrator",
+              "schema": "documented"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "control-plane-docs-service",
+      "name": "Control Plane Docs Service",
+      "type": "service",
+      "description": "Documentation microservice for document conversion and query",
+      "techStack": ["Python 3.11", "FastAPI", "MkDocs Material", "Elasticsearch"],
+      "authentication": {
+        "primary": "API Key",
+        "mechanisms": ["API Key", "Azure AD OAuth 2.0"]
+      },
+      "apis": [
+        {
+          "id": "docs-query-api-v1",
+          "name": "Documentation Query API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-docs-service.azurewebsites.net/api/v1/docs",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#51-documentation-query-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane-ui", "External documentation consumers"],
+          "endpoints": [
+            {
+              "path": "/api/v1/docs/search",
+              "method": "GET",
+              "description": "Search documentation",
+              "authentication": "API Key or Azure AD OAuth 2.0"
+            },
+            {
+              "path": "/api/v1/docs/{docId}",
+              "method": "GET",
+              "description": "Get specific document",
+              "authentication": "API Key or Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "content-sync-api-v1",
+          "name": "Content Sync API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-docs-service.azurewebsites.net/api/v1/sync",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#52-content-sync-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["Automation workflows"],
+          "endpoints": [
+            {
+              "path": "/api/v1/sync/trigger",
+              "method": "POST",
+              "description": "Trigger documentation sync",
+              "authentication": "API Key (Admin) or Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "conversion-api-v1",
+          "name": "Document Conversion API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-docs-service.azurewebsites.net/api/v1/convert",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#53-document-conversion-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["All projects"],
+          "endpoints": [
+            {
+              "path": "/api/v1/convert",
+              "method": "POST",
+              "description": "Convert document between formats (MD, PDF, DOCX)",
+              "authentication": "API Key or Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "search-api-v1",
+          "name": "Advanced Search API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-docs-service.azurewebsites.net/api/v1/search",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#54-search-api-v1",
+            "status": "partial"
+          },
+          "consumers": ["ai-control-plane-ui", "External applications"],
+          "endpoints": [
+            {
+              "path": "/api/v1/search/advanced",
+              "method": "POST",
+              "description": "Advanced search with filters",
+              "authentication": "API Key or Azure AD OAuth 2.0"
+            }
+          ]
+        },
+        {
+          "id": "mkdocs-integration-api",
+          "name": "MkDocs Integration API",
+          "version": "1.0",
+          "type": "REST",
+          "baseUrl": "https://{env}-docs-service.azurewebsites.net/api/v1/mkdocs",
+          "status": "stable",
+          "documentation": {
+            "openapi": "missing",
+            "wiki": "wiki/Reference/API-Contracts.md#55-mkdocs-material-integration",
+            "status": "partial"
+          },
+          "consumers": ["Automation workflows"],
+          "endpoints": [
+            {
+              "path": "/api/v1/mkdocs/build",
+              "method": "POST",
+              "description": "Trigger MkDocs site build",
+              "authentication": "API Key (Admin)"
+            }
+          ]
+        }
+      ],
+      "events": [],
+      "queues": []
+    }
+  ],
+  "summary": {
+    "totalApis": 22,
+    "byType": {
+      "REST": 16,
+      "WebSocket": 1,
+      "Event Grid": 3,
+      "Service Bus": 2
+    },
+    "byStatus": {
+      "stable": 22,
+      "beta": 0,
+      "deprecated": 0
+    },
+    "documentation": {
+      "complete": 8,
+      "partial": 14,
+      "missing": 0
+    },
+    "openApiSpecs": {
+      "available": 3,
+      "missing": 13
+    }
+  },
+  "gaps": [
+    {
+      "priority": "high",
+      "category": "OpenAPI Specs Missing",
+      "description": "13 REST APIs lack OpenAPI/Swagger specifications",
+      "affectedApis": [
+        "configuration-api-v1",
+        "governance-boards-api-v1",
+        "ai-model-api-v1",
+        "inference-api-v1",
+        "multicloud-resources-api-v1",
+        "sap-automation-api-v1",
+        "patch-status-api-v1",
+        "runbook-execution-api-v1",
+        "docs-query-api-v1",
+        "content-sync-api-v1",
+        "conversion-api-v1",
+        "search-api-v1",
+        "mkdocs-integration-api"
+      ],
+      "recommendation": "Create OpenAPI 3.0 specifications for all REST APIs"
+    },
+    {
+      "priority": "medium",
+      "category": "Event Schemas Incomplete",
+      "description": "Some event types lack complete schema documentation",
+      "affectedEvents": [
+        "vmpatching-status-events.PatchCompleted",
+        "vmpatching-status-events.MaintenanceCompleted"
+      ],
+      "recommendation": "Document complete JSON schemas for all event types"
+    },
+    {
+      "priority": "medium",
+      "category": "Rate Limits Not Documented",
+      "description": "Only 1 of 19 REST APIs has documented rate limits",
+      "recommendation": "Document rate limits for all production APIs"
+    },
+    {
+      "priority": "low",
+      "category": "Health Check Endpoints",
+      "description": "Health check endpoints mentioned but not inventoried per-project",
+      "recommendation": "Add health check endpoints to inventory for monitoring"
+    }
+  ],
+  "integrationPatterns": {
+    "synchronous": [
+      "ai-control-plane → vmpatching (Orchestration API)",
+      "ai-control-plane → AISolution (Orchestration API)",
+      "ai-control-plane-ui → ai-control-plane (Dashboard/Policy APIs)",
+      "All projects → control-plane-docs-service (Documentation APIs)"
+    ],
+    "asynchronous": [
+      "ai-control-plane → Event Grid → ai-control-plane-ui (Real-time updates)",
+      "AISolution → Event Grid → ai-control-plane (Compliance events)",
+      "vmpatching → Event Grid → ai-control-plane (Status events)",
+      "vmpatching/AISolution → Service Bus → ai-control-plane (Commands)"
+    ]
+  },
+  "recommendations": {
+    "phase2": [
+      "Generate OpenAPI 3.0 specs for all 16 APIs lacking specifications",
+      "Implement automated API documentation generation from code",
+      "Add API versioning documentation and deprecation policy",
+      "Document rate limits for all production APIs",
+      "Create integration testing suite for cross-project API calls",
+      "Establish API governance policies and review process",
+      "Implement API usage monitoring and analytics"
+    ]
+  }
+}
