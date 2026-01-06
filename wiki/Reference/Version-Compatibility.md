@@ -399,10 +399,13 @@ public async Task HandleComplianceEventAsync(EventGridEvent eventGridEvent)
 
 ### Deprecation Process
 
+**Note**: See the comprehensive [Breaking Change Policy](../Architecture/Dependency-Matrix#breaking-change-policy) for full details.
+
 1. **Announcement** (T-6 months): Deprecation notice in release notes
 2. **Warning Phase** (T-3 months): API returns `X-Deprecated: true` header
 3. **Migration Period** (T-1 month): Migration guide published
 4. **Sunset**: API/feature removed
+5. **Maintenance Mode** (12 months): Old version receives security patches only
 
 ### Example Deprecation Header
 
@@ -533,13 +536,15 @@ Create an issue with the `compatibility` label:
 ## See Also
 
 - [API Contract Registry](API-Contracts) - API specifications
-- [Dependency Matrix](../Architecture/Dependency-Matrix) - Project dependencies
+- [Dependency Matrix](../Architecture/Dependency-Matrix) - Project dependencies and circular dependency analysis
+- [Breaking Change Policy](../Architecture/Dependency-Matrix#breaking-change-policy) - **NEW**: Formal breaking change management
+- [Runtime Dependency Versions](../Architecture/Dependency-Matrix#runtime-dependency-version-constraints) - **NEW**: Exact version constraints
 - [Integration Patterns](../Architecture/Integration-Patterns) - Integration guides
 - [Migration Guides](../Operations/Migration-Guides) - Version migration procedures
 
 ---
 
-**Last Updated**: January 5, 2026  
+**Last Updated**: January 6, 2026  
 **Owner**: Platform Team  
-**Status**: ✅ BA-004 Compliant  
+**Status**: ✅ BA-004 Compliant - Phase 3 Complete  
 **Next Review**: April 1, 2026 (quarterly review)

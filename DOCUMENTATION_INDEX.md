@@ -1,6 +1,6 @@
 # AI Control Plane - Documentation Index
 
-**Last Updated**: December 17, 2025  
+**Last Updated**: January 6, 2026  
 **Purpose**: Complete navigation guide for all platform documentation
 
 ---
@@ -50,23 +50,13 @@ Onboarding guides and quick wins
 System design and technical architecture
 - [System Overview](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/System-Overview) - High-level architecture
 - [Component Model](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/Component-Model) - Component breakdown
-
-### [Operations](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations)
-Runbooks, monitoring, and operational procedures
-- [Runbooks](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#runbooks) - Operational procedures
-  - [Failure Detection](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Runbooks-Failure-Detection) - Automated failure handling
-  - [Automation Framework](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Automation-Framework) - Automation workflows and scripts
-- [Troubleshooting](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations#troubleshooting) - Common issues and solutions
-  - [Common Issues](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Operations-Troubleshooting-Common-Issues)
-
-### [Governance](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance)
-Policies, standards, and contribution guidelines
-- [Contribution Guide](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance/Contribution-Guide) - How to contribute
-- [Ownership Matrix](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Governance/Ownership-Matrix) - Team ownership
+- [Dependency Matrix](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/Dependency-Matrix) - ✨ **Updated**: Circular dependency analysis, breaking change policy, version constraints
+- [Integration Patterns](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/Integration-Patterns) - Communication patterns
 
 ### [Reference](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference)
 APIs, CLIs, and technical reference
 - [API Contracts](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Contracts) - Complete API contract registry
+- [Version Compatibility](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/Version-Compatibility) - ✨ **Updated**: Cross-references to breaking change policy
 - [API Reference](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Reference) - API documentation
 - [Repository Manifest](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference-Repository-Manifest) - repos.json schema and usage
 - [CLI Tools](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference#cli-tools) - Command-line tools
@@ -89,14 +79,21 @@ Features, releases, and changelog
 
 > **Also see**: [System Architecture (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Architecture/System-Overview) for high-level overview
 
-### API Documentation & Contracts
+### API Documentation & Contracts (BA-004 Project)
 | Document | Description | Location |
 |----------|-------------|----------|
+| **Phase 1: API Inventory** | | |
 | [API Inventory (Phase 1)](docs/api/API-INVENTORY-PHASE1.md) | Complete API inventory across all 5 projects | `docs/api/` |
 | [API Inventory JSON](docs/api/api-inventory.json) | Machine-readable structured API inventory | `docs/api/` |
+| [Phase 1 Checklist](docs/api/PHASE1-COMPLETION-CHECKLIST.md) | ✅ Phase 1 completion validation | `docs/api/` |
+| **Phase 2: Contract Specifications** | | |
 | [Policy API v1](docs/api/policy-api-v1.yaml) | OpenAPI spec for Policy Management API | `docs/api/` |
 | [Orchestration API v1](docs/api/orchestration-api-v1.yaml) | OpenAPI spec for Orchestration API | `docs/api/` |
 | [Dashboard API v1](docs/api/dashboard-api-v1.yaml) | OpenAPI spec for Dashboard API | `docs/api/` |
+| [Event Grid Topics](docs/api/acp-governance-events.asyncapi.yaml) | AsyncAPI specs for Event Grid topics | `docs/api/` |
+| **Phase 3: Dependency Analysis** ✨ NEW | | |
+| [Dependency Analysis Report](docs/api/PHASE3-DEPENDENCY-ANALYSIS.md) | ✅ Comprehensive dependency analysis and findings | `docs/api/` |
+| [Phase 3 Checklist](docs/api/PHASE3-COMPLETION-CHECKLIST.md) | ✅ Phase 3 completion validation | `docs/api/` |
 
 > **Also see**: [API Contracts (Wiki)](https://github.com/aevenoperation/ai-control-plane-workspace/wiki/Reference/API-Contracts) for detailed API documentation with examples
 

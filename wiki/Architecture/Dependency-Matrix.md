@@ -677,6 +677,523 @@ See [Version Compatibility](../Reference/Version-Compatibility) for detailed com
 
 ---
 
+## Circular Dependency Analysis
+
+### Analysis Results
+
+**Status**: ✅ No circular dependencies detected
+
+After comprehensive analysis of all runtime, API, and event-based dependencies across all 5 workspace projects, **no circular dependencies** exist in the current architecture.
+
+### Dependency Flow Validation
+
+```
+Tier 0: Infrastructure (Azure Services)
+  ↓
+Tier 1: Core Platform
+  ├─> ai-control-plane (foundational)
+  └─> AISolution (foundational, parent of ai-control-plane)
+  ↓
+Tier 2: Services & Operations (Parallel)
+  ├─> ai-control-plane-ui (depends on ai-control-plane)
+  ├─> vmpatching (depends on ai-control-plane)
+  └─> control-plane-docs-service (independent)
+```
+
+### Dependency Graph Analysis
+
+| Project | Direct Dependencies | Indirect Dependencies | Risk Level |
+|---------|---------------------|----------------------|------------|
+| **ai-control-plane** | None | None | ✅ Low (foundational) |
+| **AISolution** | None | None | ✅ Low (foundational) |
+| **ai-control-plane-ui** | ai-control-plane | Azure AD, CDN | ✅ Low |
+| **vmpatching** | ai-control-plane | Azure Automation | ✅ Low |
+| **control-plane-docs-service** | ai-control-plane (optional) | Elasticsearch | ✅ Low |
+
+### Event-Driven Communication
+
+While no **direct circular dependencies** exist, there is **bidirectional event-based communication**:
+
+```
+ai-control-plane ──(events)──> AISolution
+                               │
+                               └──(events)──> ai-control-plane
+
+ai-control-plane ──(events)──> vmpatching
+                               │
+                               └──(commands)──> ai-control-plane
+```
+
+**Why This is Safe**:
+- Events are **asynchronous** and **loosely coupled**
+- No synchronous request-response cycles between these services
+- Event Grid provides natural decoupling and retry mechanisms
+- Services can be deployed/restarted independently
+
+### Potential Risk Scenarios
+
+#### Scenario 1: Event Loop
+**Risk**: Infinite event loop if ai-control-plane processes an event from AISolution and triggers a new event that causes AISolution to publish again.
+
+**Mitigation**:
+- ✅ Event deduplication using event IDs
+- ✅ Event processing idempotency
+- ✅ Maximum retry limits (3 attempts)
+- ✅ Dead-letter queue for failed events
+
+#### Scenario 2: Deployment Deadlock
+**Risk**: Services waiting for each other during startup.
+
+**Mitigation**:
+- ✅ Health check retry with exponential backoff
+- ✅ Graceful degradation when dependencies unavailable
+- ✅ Clear deployment order documented (see Deployment Order section)
+
+### Monitoring for Circular Dependencies
+
+**Automated Checks**:
+- Weekly dependency graph validation
+- Event flow analysis (looking for loops)
+- Deployment order validation
+
+**Tools**:
+```powershell
+# Validate dependency graph from repos.json
+.\scripts\validate-dependencies.ps1
+
+# Expected output: "No circular dependencies detected"
+```
+
+---
+
+## Breaking Change Policy
+
+### Overview
+
+This policy defines how breaking changes are managed across all workspace projects to ensure smooth upgrades and minimize disruption.
+
+**Policy Version**: 1.0  
+**Effective Date**: January 6, 2026  
+**Review Cycle**: Quarterly
+
+### Definition of Breaking Changes
+
+A **breaking change** is any modification that requires consumers to update their code or configuration to maintain functionality. Examples include:
+
+#### API Breaking Changes
+- ❌ Removing or renaming API endpoints
+- ❌ Removing or renaming request/response fields
+- ❌ Changing field data types (e.g., string to number)
+- ❌ Adding required request parameters
+- ❌ Changing authentication mechanisms
+- ❌ Modifying error response formats
+- ❌ Changing URL structure or versioning scheme
+
+#### Event Schema Breaking Changes
+- ❌ Removing event types
+- ❌ Removing required fields from event data
+- ❌ Changing field data types
+- ❌ Modifying event routing or subscription requirements
+
+#### Runtime Dependency Breaking Changes
+- ❌ Upgrading to incompatible runtime versions (e.g., .NET 8 → .NET 9)
+- ❌ Removing support for older API versions
+- ❌ Changing shared resource access patterns
+
+### Non-Breaking Changes
+
+The following are **NOT considered breaking changes**:
+- ✅ Adding new optional API endpoints
+- ✅ Adding new optional request parameters
+- ✅ Adding new fields to response payloads
+- ✅ Adding new event types
+- ✅ Adding new optional fields to existing events
+- ✅ Bug fixes that restore documented behavior
+- ✅ Performance improvements
+- ✅ Internal refactoring
+
+### Change Classification
+
+| Change Type | Version Bump | Notice Period | Support Duration |
+|-------------|--------------|---------------|------------------|
+| **Breaking** | Major (v1 → v2) | 6 months | 12 months for old version |
+| **New Feature** | Minor (v1.1 → v1.2) | None required | N/A |
+| **Bug Fix** | Patch (v1.1.0 → v1.1.1) | None required | N/A |
+
+### Breaking Change Process
+
+#### 1. Proposal Phase (T-6 months)
+- Document breaking change in GitHub issue
+- Include:
+  - Rationale for the change
+  - Impact analysis (which projects affected)
+  - Migration path
+  - Timeline
+- Get approval from Architecture Team
+
+#### 2. Announcement Phase (T-6 months)
+- Announce in:
+  - Release notes
+  - Slack (#api-changes)
+  - Email to all team leads
+  - Documentation updates
+- Publish migration guide
+
+#### 3. Deprecation Phase (T-3 months)
+- Add deprecation warnings:
+  ```http
+  HTTP/1.1 200 OK
+  X-Deprecated: true
+  X-Sunset: "2026-07-06T00:00:00Z"
+  X-Deprecation-Notice: "This endpoint will be removed in v2.0. See migration guide."
+  Link: <https://docs.aicontrolplane.cloud/migration/v2-0>; rel="migration-guide"
+  ```
+- Log deprecation warnings in Application Insights
+- Update documentation with deprecation notices
+
+#### 4. Migration Support Phase (T-1 month → Sunset)
+- Provide migration assistance
+- Monitor API usage to identify slow adopters
+- Send targeted notifications to teams still using deprecated APIs
+
+#### 5. Sunset Phase
+- Remove deprecated functionality
+- Release new major version
+- Maintain old version in maintenance mode (bug fixes only) for 12 months
+
+### API Versioning Strategy
+
+#### URL-Based Versioning (Current)
+```
+/api/v1/policies  ← Version 1
+/api/v2/policies  ← Version 2
+```
+
+**Rules**:
+- Major version in URL (`v1`, `v2`)
+- Minor versions are backward compatible (no URL change)
+- Both versions run simultaneously during migration period
+
+#### Version Support Matrix
+
+| Version | Status | New Features | Bug Fixes | Security Patches |
+|---------|--------|--------------|-----------|------------------|
+| **Current** (v1.5) | ✅ Full Support | Yes | Yes | Yes |
+| **Previous** (v1.4) | ⚠️ Maintenance | No | Yes | Yes |
+| **Deprecated** (v1.0-v1.3) | ❌ Sunset | No | No | Critical Only |
+
+### Migration Requirements
+
+For any breaking change, the team must provide:
+
+1. **Migration Guide** - Step-by-step instructions
+2. **Code Examples** - Before/after code samples
+3. **Testing Tools** - Scripts to validate migration
+4. **Rollback Plan** - How to revert if needed
+5. **Support Resources** - Slack channel, office hours
+
+### Example Migration Timeline
+
+**Scenario**: Upgrade Policy API from v1 to v2
+
+```
+January 2026:   v2.0 proposal and approval
+February 2026:  Announce breaking changes
+March 2026:     Release v2.0-beta for testing
+April 2026:     Add deprecation warnings to v1.0
+May 2026:       Release v2.0 stable, v1.0 in maintenance
+June 2026:      Monitor adoption, provide migration support
+July 2026:      Final migration deadline
+August 2026:    v1.0 sunset (remove endpoints)
+July 2027:      v1.0 fully end-of-life
+```
+
+### Breaking Change Checklist
+
+Before releasing a breaking change:
+
+- [ ] Architecture Team approval obtained
+- [ ] Migration guide published
+- [ ] 6-month notice provided
+- [ ] Deprecation warnings implemented
+- [ ] Both versions tested in parallel
+- [ ] Monitoring dashboards updated
+- [ ] Team training completed
+- [ ] Support resources available
+- [ ] Rollback plan documented
+- [ ] Communication plan executed
+
+### Emergency Breaking Changes
+
+In rare cases (e.g., critical security vulnerabilities), breaking changes may be expedited:
+
+1. **Security Team approval required**
+2. **Minimum 48-hour notice** (vs. 6 months)
+3. **Immediate deprecation** of insecure functionality
+4. **Priority migration support** from all teams
+5. **Post-mortem required** to prevent future occurrences
+
+### Exceptions
+
+Some changes may be exempt from this policy:
+- Internal APIs (not used by other projects)
+- Alpha/Beta features clearly marked as unstable
+- Changes required by regulatory compliance
+- Critical security fixes
+
+All exceptions require **Architecture Team approval**.
+
+---
+
+## Runtime Dependency Version Constraints
+
+### Detailed Version Requirements
+
+This section specifies exact version constraints for all runtime dependencies to ensure compatibility and reproducibility.
+
+#### .NET Projects
+
+##### ai-control-plane
+```xml
+<!-- Runtime -->
+<TargetFramework>net9.0</TargetFramework>
+<RuntimeFrameworkVersion>9.0.0</RuntimeFrameworkVersion>
+
+<!-- Azure SDK Dependencies -->
+<PackageReference Include="Microsoft.Data.SqlClient" Version="5.1.5" />
+<PackageReference Include="Azure.Identity" Version="1.10.4" />
+<PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.5.0" />
+<PackageReference Include="Azure.Messaging.EventGrid" Version="4.20.0" />
+<PackageReference Include="Azure.Messaging.ServiceBus" Version="7.17.0" />
+<PackageReference Include="Microsoft.ApplicationInsights.AspNetCore" Version="2.21.0" />
+
+<!-- Framework Dependencies -->
+<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.0" />
+<PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="9.0.0" />
+<PackageReference Include="Swashbuckle.AspNetCore" Version="6.5.0" />
+```
+
+**Compatibility**:
+- Minimum .NET Runtime: `9.0.0`
+- Maximum .NET Runtime: `9.x.x` (any 9.x version)
+- **Not compatible** with .NET 8.0 or .NET 10.0 (when released)
+
+##### AISolution
+```xml
+<!-- Runtime -->
+<TargetFramework>net9.0</TargetFramework>
+
+<!-- Azure SDK Dependencies -->
+<PackageReference Include="Microsoft.Azure.Cosmos" Version="3.38.1" />
+<PackageReference Include="Azure.AI.OpenAI" Version="1.0.0-beta.12" />
+<PackageReference Include="Azure.Identity" Version="1.10.4" />
+<PackageReference Include="Azure.Messaging.EventGrid" Version="4.20.0" />
+
+<!-- ML Dependencies -->
+<PackageReference Include="ML.NET" Version="3.0.1" />
+```
+
+**Compatibility**:
+- Minimum .NET Runtime: `9.0.0`
+- Azure OpenAI SDK: Beta version (stable 1.0 expected Q2 2026)
+
+#### Node.js Projects
+
+##### ai-control-plane-ui
+```json
+{
+  "engines": {
+    "node": ">=20.9.0 <21.0.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "typescript": "^5.3.3",
+    "@azure/msal-browser": "^3.7.1",
+    "@azure/msal-react": "^2.0.10",
+    "axios": "^1.6.5",
+    "react-router-dom": "^6.21.1",
+    "recharts": "^2.10.3",
+    "@mui/material": "^5.15.3",
+    "@mui/icons-material": "^5.15.3",
+    "date-fns": "^3.0.6"
+  },
+  "devDependencies": {
+    "vite": "^5.0.11",
+    "@vitejs/plugin-react": "^4.2.1",
+    "eslint": "^8.56.0",
+    "@typescript-eslint/eslint-plugin": "^6.18.1",
+    "prettier": "^3.1.1"
+  }
+}
+```
+
+**Compatibility**:
+- **Required**: Node.js 20.x (LTS)
+- **Not compatible**: Node.js 18.x, 21.x, 22.x
+- React: 18.x required (no React 17 or 19 support)
+
+#### Python Projects
+
+##### vmpatching
+```ini
+# Python 3.11 required
+python_requires = ">=3.11,<3.12"
+
+[dependencies]
+azure-identity==1.15.0
+azure-mgmt-compute==30.5.0
+azure-mgmt-automation==1.1.0
+azure-storage-blob==12.19.0
+requests==2.31.0
+pyyaml==6.0.1
+jinja2==3.1.3
+click==8.1.7
+python-dateutil==2.8.2
+```
+
+**Compatibility**:
+- **Required**: Python 3.11.x only (not 3.10 or 3.12)
+- **Not compatible**: Python 3.10.x or 3.12.x
+- All Azure SDK versions pinned for stability
+
+##### control-plane-docs-service
+```ini
+# Python 3.11 or 3.12
+python_requires = ">=3.11,<3.13"
+
+[dependencies]
+fastapi==0.109.0
+uvicorn[standard]==0.26.0
+mkdocs-material==9.5.3
+pydantic==2.5.3
+azure-identity==1.15.0
+azure-storage-blob==12.19.0
+elasticsearch==8.11.1
+python-multipart==0.0.6
+aiofiles==23.2.1
+```
+
+**Compatibility**:
+- **Compatible**: Python 3.11.x or 3.12.x
+- Elasticsearch 8.x required (not compatible with 7.x)
+
+#### PowerShell
+
+##### vmpatching
+```powershell
+# Requires PowerShell 7.3 or higher
+#Requires -Version 7.3
+
+# Module Dependencies
+@{
+    "Az.Accounts" = "2.15.1"
+    "Az.Compute" = "7.1.1"
+    "Az.Automation" = "1.9.1"
+    "Az.KeyVault" = "5.2.0"
+    "Az.Storage" = "6.1.0"
+}
+```
+
+**Compatibility**:
+- **Required**: PowerShell 7.3+ (PowerShell Core)
+- **Not compatible**: Windows PowerShell 5.1
+- Az modules: v2.x minimum
+
+### Azure Service API Versions
+
+| Service | API Version | Stability | Upgrade Path |
+|---------|-------------|-----------|--------------|
+| **Event Grid** | `2023-12-15-preview` | Preview | Monitor for GA release |
+| **Service Bus** | `2022-10-01-preview` | Preview | Monitor for GA release |
+| **Cosmos DB** | `2023-11-15` | ✅ GA | Stable |
+| **Azure SQL** | `2021-11-01` | ✅ GA | Stable |
+| **Key Vault** | `7.4` | ✅ GA | Stable |
+| **Storage** | `2023-01-03` | ✅ GA | Stable |
+
+### Container Base Images
+
+| Project | Base Image | Version | Update Frequency |
+|---------|-----------|---------|------------------|
+| **ai-control-plane** | `mcr.microsoft.com/dotnet/aspnet` | `9.0-alpine` | Monthly security updates |
+| **AISolution** | `mcr.microsoft.com/dotnet/aspnet` | `9.0-alpine` | Monthly security updates |
+| **ai-control-plane-ui** | `node` | `20-alpine` | Monthly security updates |
+| **docs-service** | `python` | `3.11-slim` | Monthly security updates |
+
+### Version Update Strategy
+
+| Dependency Type | Update Frequency | Testing Required |
+|----------------|------------------|------------------|
+| **Security patches** | Immediate | Smoke tests |
+| **Minor versions** | Monthly | Full regression |
+| **Major versions** | Quarterly (or as needed) | Full regression + migration testing |
+| **Preview APIs** | When stable GA released | Full integration testing |
+
+---
+
+## API Version Dependencies
+
+### API Consumer Requirements
+
+This table specifies which API versions each project requires:
+
+| Consumer Project | Provider Project | API | Min Version | Max Version | Required | Fallback |
+|-----------------|------------------|-----|-------------|-------------|----------|----------|
+| **ai-control-plane-ui** | ai-control-plane | Policy API | v1.0 | v1.x | ✅ Yes | Cache |
+| **ai-control-plane-ui** | ai-control-plane | Dashboard API | v1.0 | v1.x | ✅ Yes | Cache |
+| **ai-control-plane-ui** | ai-control-plane | WebSocket | - | - | ⚠️ Optional | Polling |
+| **AISolution** | ai-control-plane | Config API | v1.0 | v1.x | ⚠️ Optional | Defaults |
+| **AISolution** | ai-control-plane | Event Grid | - | - | ✅ Yes | Queue |
+| **vmpatching** | ai-control-plane | Orchestration API | v1.1 | v1.x | ✅ Yes | None |
+| **vmpatching** | ai-control-plane | Config API | v1.0 | v1.x | ⚠️ Optional | Defaults |
+| **docs-service** | ai-control-plane | Config API | v1.0 | v1.x | ❌ No | Independent |
+
+### Event Schema Dependencies
+
+| Event Type | Publisher | Subscribers | Schema Version | Breaking Changes |
+|------------|-----------|-------------|----------------|------------------|
+| **PolicyViolation** | ai-control-plane | All | v1.0 | None planned |
+| **DeploymentCompleted** | ai-control-plane | All | v1.0 | None planned |
+| **ComplianceAnalysisCompleted** | AISolution | ai-control-plane | v1.1 | v1.0 → v1.1 additive only |
+| **PatchCompleted** | vmpatching | ai-control-plane | v1.0 | None planned |
+
+### Version Constraint Enforcement
+
+**Automated Checks**:
+```yaml
+# GitHub Actions check
+- name: Validate API Version Constraints
+  run: |
+    # Check that consumers specify compatible API versions
+    # Fail build if incompatible versions detected
+    ./scripts/validate-api-versions.ps1
+```
+
+**Runtime Checks**:
+```csharp
+// API client version validation
+public class PolicyApiClient
+{
+    private const string MinApiVersion = "1.0";
+    private const string MaxApiVersion = "1.99";
+    
+    public PolicyApiClient(string baseUrl)
+    {
+        // Validate API version at runtime
+        var serverVersion = GetServerVersion(baseUrl);
+        if (!IsCompatible(serverVersion))
+        {
+            throw new VersionIncompatibleException(
+                $"Server version {serverVersion} not compatible. " +
+                $"Requires {MinApiVersion} - {MaxApiVersion}");
+        }
+    }
+}
+```
+
+---
+
 ## See Also
 
 - [API Contract Registry](../Reference/API-Contracts) - Detailed API specifications
@@ -687,6 +1204,6 @@ See [Version Compatibility](../Reference/Version-Compatibility) for detailed com
 
 ---
 
-**Last Updated**: January 5, 2026  
+**Last Updated**: January 6, 2026  
 **Owner**: Architecture Team  
-**Status**: ✅ BA-004 Compliant
+**Status**: ✅ BA-004 Compliant - Phase 3 Complete
