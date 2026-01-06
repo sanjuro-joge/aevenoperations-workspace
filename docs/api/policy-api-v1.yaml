@@ -1,0 +1,721 @@
+openapi: 3.0.0
+info:
+  title: AI Control Plane Policy Management API
+  version: 1.0.0
+  description: |
+    Governance policy management API for the AI Control Plane platform.
+    
+    This API provides comprehensive policy management capabilities including:
+    - Policy CRUD operations
+    - Policy validation and enforcement
+    - Compliance monitoring
+    - Multi-scope policy management (workspace, project, resource)
+    
+  contact:
+    name: Platform Engineering Team
+    email: platform@aevenoperation.com
+  license:
+    name: Proprietary
+    url: https://aevenoperation.com/license
+
+servers:
+  - url: https://dev-acp.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-acp.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-acp.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Policies
+    description: Policy management operations
+  - name: Validation
+    description: Policy validation operations
+  - name: Compliance
+    description: Compliance monitoring operations
+
+paths:
+  /policies:
+    get:
+      summary: List all policies
+      description: Retrieve a paginated list of policies with optional filtering
+      operationId: listPolicies
+      tags:
+        - Policies
+      parameters:
+        - name: scope
+          in: query
+          description: Filter by policy scope
+          required: false
+          schema:
+            type: string
+            enum: [workspace, project, resource]
+        - name: status
+          in: query
+          description: Filter by policy status
+          required: false
+          schema:
+            type: string
+            enum: [active, draft, archived]
+        - name: page
+          in: query
+          description: Page number for pagination
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Number of items per page
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: List of policies
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PolicyList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    post:
+      summary: Create a new policy
+      description: Create a new governance policy
+      operationId: createPolicy
+      tags:
+        - Policies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyCreate'
+      responses:
+        '201':
+          description: Policy created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /policies/{policyId}:
+    parameters:
+      - name: policyId
+        in: path
+        required: true
+        description: Unique identifier for the policy
+        schema:
+          type: string
+          example: pol-12345
+    
+    get:
+      summary: Get policy by ID
+      description: Retrieve detailed information about a specific policy
+      operationId: getPolicy
+      tags:
+        - Policies
+      responses:
+        '200':
+          description: Policy details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    put:
+      summary: Update policy
+      description: Update an existing policy
+      operationId: updatePolicy
+      tags:
+        - Policies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PolicyUpdate'
+      responses:
+        '200':
+          description: Policy updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Policy'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    delete:
+      summary: Delete policy
+      description: Delete a policy (moves to archived status)
+      operationId: deletePolicy
+      tags:
+        - Policies
+      responses:
+        '204':
+          description: Policy deleted successfully
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /policies/{policyId}/validate:
+    parameters:
+      - name: policyId
+        in: path
+        required: true
+        description: Unique identifier for the policy
+        schema:
+          type: string
+    
+    post:
+      summary: Validate policy
+      description: Validate policy rules and configuration
+      operationId: validatePolicy
+      tags:
+        - Validation
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                dryRun:
+                  type: boolean
+                  description: Run validation without saving results
+                  default: false
+      responses:
+        '200':
+          description: Validation results
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValidationResult'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /policies/violations:
+    get:
+      summary: List policy violations
+      description: Retrieve current policy violations across the platform
+      operationId: listViolations
+      tags:
+        - Compliance
+      parameters:
+        - name: severity
+          in: query
+          description: Filter by violation severity
+          required: false
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+        - name: projectId
+          in: query
+          description: Filter by project
+          required: false
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Filter by violation status
+          required: false
+          schema:
+            type: string
+            enum: [open, acknowledged, remediated, false-positive]
+      responses:
+        '200':
+          description: List of violations
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViolationList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      description: Azure Active Directory OAuth 2.0
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/token
+          scopes:
+            api://acp/.default: Default scope for API access
+            api://acp/Policy.Read: Read policy information
+            api://acp/Policy.Write: Create and update policies
+
+  schemas:
+    Policy:
+      type: object
+      required:
+        - id
+        - name
+        - scope
+        - status
+        - version
+      properties:
+        id:
+          type: string
+          description: Unique policy identifier
+          example: pol-12345
+        name:
+          type: string
+          description: Policy name
+          example: require-encryption
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          description: Policy description
+          example: All data must be encrypted at rest
+          maxLength: 500
+        scope:
+          type: string
+          enum: [workspace, project, resource]
+          description: Policy scope level
+        status:
+          type: string
+          enum: [active, draft, archived]
+          description: Policy status
+        rules:
+          type: array
+          description: Policy rules
+          items:
+            $ref: '#/components/schemas/PolicyRule'
+        metadata:
+          $ref: '#/components/schemas/PolicyMetadata'
+        version:
+          type: string
+          description: Policy version (semantic versioning)
+          example: 1.2.0
+        createdAt:
+          type: string
+          format: date-time
+          description: Creation timestamp
+        updatedAt:
+          type: string
+          format: date-time
+          description: Last update timestamp
+
+    PolicyCreate:
+      type: object
+      required:
+        - name
+        - scope
+        - rules
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        scope:
+          type: string
+          enum: [workspace, project, resource]
+        rules:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/PolicyRule'
+        metadata:
+          $ref: '#/components/schemas/PolicyMetadata'
+
+    PolicyUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+        description:
+          type: string
+          maxLength: 500
+        status:
+          type: string
+          enum: [active, draft, archived]
+        rules:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyRule'
+        metadata:
+          $ref: '#/components/schemas/PolicyMetadata'
+
+    PolicyRule:
+      type: object
+      required:
+        - id
+        - type
+        - condition
+        - action
+        - severity
+      properties:
+        id:
+          type: string
+          description: Rule identifier
+          example: rule-001
+        type:
+          type: string
+          enum: [compliance, security, cost, performance, networking]
+          description: Rule type
+        condition:
+          type: string
+          description: Rule condition expression
+          example: storage.encryption == 'AES256'
+        action:
+          type: string
+          enum: [allow, deny, warn, audit]
+          description: Action to take when condition is met
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+          description: Rule severity level
+
+    PolicyMetadata:
+      type: object
+      properties:
+        compliance:
+          type: array
+          description: Compliance frameworks
+          items:
+            type: string
+            enum: [GDPR, DORA, NIS2, PCI-DSS, HIPAA, SOC2]
+        tags:
+          type: array
+          description: Policy tags
+          items:
+            type: string
+        owner:
+          type: string
+          description: Policy owner
+        reviewDate:
+          type: string
+          format: date
+          description: Next review date
+
+    PolicyList:
+      type: object
+      required:
+        - policies
+        - pagination
+      properties:
+        policies:
+          type: array
+          items:
+            $ref: '#/components/schemas/Policy'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+
+    ValidationResult:
+      type: object
+      required:
+        - valid
+        - timestamp
+      properties:
+        valid:
+          type: boolean
+          description: Whether the policy is valid
+        errors:
+          type: array
+          description: Validation errors
+          items:
+            $ref: '#/components/schemas/ValidationError'
+        warnings:
+          type: array
+          description: Validation warnings
+          items:
+            type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    ValidationError:
+      type: object
+      required:
+        - field
+        - message
+      properties:
+        field:
+          type: string
+          description: Field with validation error
+          example: rules[0].condition
+        message:
+          type: string
+          description: Error message
+          example: Invalid expression syntax
+
+    ViolationList:
+      type: object
+      required:
+        - violations
+      properties:
+        violations:
+          type: array
+          items:
+            $ref: '#/components/schemas/PolicyViolation'
+        totalCount:
+          type: integer
+          description: Total violation count
+
+    PolicyViolation:
+      type: object
+      required:
+        - id
+        - policyId
+        - severity
+        - status
+        - timestamp
+      properties:
+        id:
+          type: string
+          description: Violation identifier
+        policyId:
+          type: string
+          description: Policy that was violated
+        policyName:
+          type: string
+          description: Policy name
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [open, acknowledged, remediated, false-positive]
+        resourceId:
+          type: string
+          description: Affected resource
+        projectId:
+          type: string
+          description: Project identifier
+        description:
+          type: string
+          description: Violation description
+        remediation:
+          type: object
+          properties:
+            required:
+              type: boolean
+            deadline:
+              type: string
+              format: date-time
+            steps:
+              type: array
+              items:
+                type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    Pagination:
+      type: object
+      required:
+        - page
+        - pageSize
+        - totalPages
+        - totalCount
+      properties:
+        page:
+          type: integer
+          minimum: 1
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalPages:
+          type: integer
+          minimum: 0
+        totalCount:
+          type: integer
+          minimum: 0
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+        - requestId
+        - timestamp
+      properties:
+        code:
+          type: string
+          description: Error code
+          example: VALIDATION_FAILED
+        message:
+          type: string
+          description: Human-readable error message
+        details:
+          type: array
+          description: Additional error details
+          items:
+            type: object
+            properties:
+              field:
+                type: string
+              issue:
+                type: string
+        requestId:
+          type: string
+          description: Request identifier for tracking
+        timestamp:
+          type: string
+          format: date-time
+        documentation:
+          type: string
+          format: uri
+          description: Link to error documentation
+
+  responses:
+    Unauthorized:
+      description: Authentication required or invalid
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: AUTHENTICATION_REQUIRED
+            message: Missing or invalid authentication token
+            requestId: req-xyz789
+            timestamp: "2026-01-05T20:30:00Z"
+            documentation: https://docs.aicontrolplane.cloud/errors/AUTHENTICATION_REQUIRED
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: INSUFFICIENT_PERMISSIONS
+            message: User lacks required permissions for this operation
+            requestId: req-xyz789
+            timestamp: "2026-01-05T20:30:00Z"
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: RESOURCE_NOT_FOUND
+            message: Policy not found
+            requestId: req-xyz789
+            timestamp: "2026-01-05T20:30:00Z"
+
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: VALIDATION_FAILED
+            message: Request validation failed
+            details:
+              - field: name
+                issue: Name must be between 3 and 100 characters
+            requestId: req-xyz789
+            timestamp: "2026-01-05T20:30:00Z"
+
+    RateLimitExceeded:
+      description: API rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          schema:
+            type: integer
+          description: Request limit per hour
+        X-RateLimit-Remaining:
+          schema:
+            type: integer
+          description: Remaining requests in current window
+        X-RateLimit-Reset:
+          schema:
+            type: integer
+          description: Unix timestamp when rate limit resets
+        Retry-After:
+          schema:
+            type: integer
+          description: Seconds to wait before retry
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: RATE_LIMIT_EXCEEDED
+            message: API rate limit exceeded. Please retry after 3600 seconds
+            requestId: req-xyz789
+            timestamp: "2026-01-05T20:30:00Z"
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            code: INTERNAL_ERROR
+            message: An internal error occurred. Please try again later
+            requestId: req-xyz789
+            timestamp: "2026-01-05T20:30:00Z"

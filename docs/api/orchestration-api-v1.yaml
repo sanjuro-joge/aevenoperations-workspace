@@ -1,0 +1,671 @@
+openapi: 3.0.0
+info:
+  title: AI Control Plane Orchestration API
+  version: 1.0.0
+  description: |
+    Workflow orchestration API for the AI Control Plane platform.
+    
+    This API provides multi-project workflow orchestration capabilities including:
+    - Workflow triggering and management
+    - Cross-project automation coordination
+    - Deployment orchestration
+    - Patch management orchestration
+    
+  contact:
+    name: Platform Engineering Team
+    email: platform@aevenoperation.com
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://dev-acp.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-acp.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-acp.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Workflows
+    description: Workflow orchestration operations
+  - name: Deployments
+    description: Deployment orchestration
+  - name: Scheduling
+    description: Workflow scheduling operations
+
+paths:
+  /orchestration/workflows:
+    post:
+      summary: Trigger workflow
+      description: Start a new orchestration workflow
+      operationId: triggerWorkflow
+      tags:
+        - Workflows
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WorkflowRequest'
+      responses:
+        '202':
+          description: Workflow accepted and queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    get:
+      summary: List workflows
+      description: List recent workflows with optional filtering
+      operationId: listWorkflows
+      tags:
+        - Workflows
+      parameters:
+        - name: status
+          in: query
+          description: Filter by workflow status
+          schema:
+            type: string
+            enum: [queued, in_progress, completed, failed, cancelled]
+        - name: workflowType
+          in: query
+          description: Filter by workflow type
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+      responses:
+        '200':
+          description: List of workflows
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowList'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /orchestration/workflows/{workflowId}:
+    parameters:
+      - name: workflowId
+        in: path
+        required: true
+        description: Workflow identifier
+        schema:
+          type: string
+          example: wf-abc123
+    
+    get:
+      summary: Get workflow status
+      description: Retrieve detailed workflow status and progress
+      operationId: getWorkflowStatus
+      tags:
+        - Workflows
+      responses:
+        '200':
+          description: Workflow status
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowStatus'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    delete:
+      summary: Cancel workflow
+      description: Cancel a running workflow
+      operationId: cancelWorkflow
+      tags:
+        - Workflows
+      responses:
+        '204':
+          description: Workflow cancelled successfully
+        '400':
+          description: Workflow cannot be cancelled (already completed or failed)
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /orchestration/workflows/{workflowId}/retry:
+    parameters:
+      - name: workflowId
+        in: path
+        required: true
+        schema:
+          type: string
+    
+    post:
+      summary: Retry failed workflow
+      description: Retry a failed workflow from the last successful step
+      operationId: retryWorkflow
+      tags:
+        - Workflows
+      responses:
+        '202':
+          description: Workflow retry queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowResponse'
+        '400':
+          description: Workflow cannot be retried
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /orchestration/deployments:
+    post:
+      summary: Trigger deployment
+      description: Start a multi-project deployment workflow
+      operationId: triggerDeployment
+      tags:
+        - Deployments
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DeploymentRequest'
+      responses:
+        '202':
+          description: Deployment accepted and queued
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DeploymentResponse'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /orchestration/schedules:
+    post:
+      summary: Create schedule
+      description: Create a scheduled workflow
+      operationId: createSchedule
+      tags:
+        - Scheduling
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ScheduleRequest'
+      responses:
+        '201':
+          description: Schedule created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Schedule'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    
+    get:
+      summary: List schedules
+      description: List all scheduled workflows
+      operationId: listSchedules
+      tags:
+        - Scheduling
+      responses:
+        '200':
+          description: List of schedules
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  schedules:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Schedule'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/token
+          scopes:
+            api://acp/Orchestration.Execute: Execute orchestration workflows
+
+  schemas:
+    WorkflowRequest:
+      type: object
+      required:
+        - workflowType
+        - target
+      properties:
+        workflowType:
+          type: string
+          description: Type of workflow to execute
+          enum: [patch-deployment, compliance-scan, resource-cleanup, deployment, backup]
+          example: patch-deployment
+        target:
+          $ref: '#/components/schemas/WorkflowTarget'
+        parameters:
+          type: object
+          description: Workflow-specific parameters
+          additionalProperties: true
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+          default: medium
+        notifications:
+          $ref: '#/components/schemas/NotificationSettings'
+
+    WorkflowTarget:
+      type: object
+      required:
+        - projectId
+        - environment
+      properties:
+        projectId:
+          type: string
+          description: Target project identifier
+          example: vmpatching
+        environment:
+          type: string
+          enum: [dev, test, staging, production]
+          description: Target environment
+        resources:
+          type: array
+          description: Specific resources to target
+          items:
+            type: string
+
+    WorkflowResponse:
+      type: object
+      required:
+        - workflowId
+        - status
+        - statusUrl
+      properties:
+        workflowId:
+          type: string
+          description: Unique workflow identifier
+          example: wf-abc123
+        status:
+          type: string
+          enum: [queued, in_progress]
+        estimatedDuration:
+          type: string
+          format: duration
+          description: Estimated workflow duration (ISO 8601)
+          example: PT30M
+        statusUrl:
+          type: string
+          format: uri
+          description: URL to check workflow status
+
+    WorkflowStatus:
+      type: object
+      required:
+        - workflowId
+        - status
+      properties:
+        workflowId:
+          type: string
+        workflowType:
+          type: string
+        status:
+          type: string
+          enum: [queued, in_progress, completed, failed, cancelled]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+          description: Overall progress percentage
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        duration:
+          type: string
+          format: duration
+        steps:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowStep'
+        logs:
+          type: string
+          format: uri
+          description: URL to workflow logs
+        error:
+          $ref: '#/components/schemas/WorkflowError'
+
+    WorkflowStep:
+      type: object
+      required:
+        - name
+        - status
+      properties:
+        name:
+          type: string
+          description: Step name
+        status:
+          type: string
+          enum: [pending, in_progress, completed, failed, skipped]
+        progress:
+          type: integer
+          minimum: 0
+          maximum: 100
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: string
+          format: date-time
+        duration:
+          type: string
+          format: duration
+        output:
+          type: object
+          description: Step output data
+
+    WorkflowError:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        step:
+          type: string
+          description: Step where error occurred
+        retryable:
+          type: boolean
+          description: Whether the workflow can be retried
+
+    WorkflowList:
+      type: object
+      required:
+        - workflows
+      properties:
+        workflows:
+          type: array
+          items:
+            $ref: '#/components/schemas/WorkflowStatus'
+        totalCount:
+          type: integer
+
+    DeploymentRequest:
+      type: object
+      required:
+        - projects
+        - environment
+      properties:
+        projects:
+          type: array
+          description: Projects to deploy (in dependency order)
+          items:
+            type: object
+            required:
+              - projectId
+              - version
+            properties:
+              projectId:
+                type: string
+              version:
+                type: string
+        environment:
+          type: string
+          enum: [dev, test, staging, production]
+        strategy:
+          type: string
+          enum: [sequential, parallel, blue-green, canary]
+          default: sequential
+        approvals:
+          type: object
+          properties:
+            required:
+              type: boolean
+            approvers:
+              type: array
+              items:
+                type: string
+        rollback:
+          type: object
+          properties:
+            automatic:
+              type: boolean
+              default: true
+            onFailureOnly:
+              type: boolean
+              default: true
+
+    DeploymentResponse:
+      type: object
+      required:
+        - deploymentId
+        - workflowId
+        - status
+      properties:
+        deploymentId:
+          type: string
+        workflowId:
+          type: string
+        status:
+          type: string
+          enum: [queued, in_progress]
+        estimatedDuration:
+          type: string
+          format: duration
+        statusUrl:
+          type: string
+          format: uri
+
+    ScheduleRequest:
+      type: object
+      required:
+        - name
+        - workflowType
+        - cron
+        - target
+      properties:
+        name:
+          type: string
+          minLength: 3
+          maxLength: 100
+        workflowType:
+          type: string
+        cron:
+          type: string
+          description: Cron expression for schedule
+          example: "0 2 * * *"
+        target:
+          $ref: '#/components/schemas/WorkflowTarget'
+        parameters:
+          type: object
+        enabled:
+          type: boolean
+          default: true
+
+    Schedule:
+      type: object
+      required:
+        - id
+        - name
+        - workflowType
+        - cron
+        - enabled
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        workflowType:
+          type: string
+        cron:
+          type: string
+        target:
+          $ref: '#/components/schemas/WorkflowTarget'
+        enabled:
+          type: boolean
+        nextRun:
+          type: string
+          format: date-time
+        lastRun:
+          type: string
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+
+    NotificationSettings:
+      type: object
+      properties:
+        onCompletion:
+          type: boolean
+          default: true
+        onFailure:
+          type: boolean
+          default: true
+        channels:
+          type: array
+          items:
+            type: string
+            enum: [email, slack, teams]
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+        - requestId
+        - timestamp
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        documentation:
+          type: string
+          format: uri
+
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    Forbidden:
+      description: Insufficient permissions
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          schema:
+            type: integer
+        X-RateLimit-Remaining:
+          schema:
+            type: integer
+        X-RateLimit-Reset:
+          schema:
+            type: integer
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

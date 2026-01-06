@@ -1,0 +1,674 @@
+openapi: 3.0.0
+info:
+  title: AI Control Plane Dashboard API
+  version: 1.0.0
+  description: |
+    Dashboard and governance board API for the AI Control Plane UI.
+    
+    This API provides data for 8 specialized governance boards:
+    - Strategic Governance Board
+    - Operational Governance Board
+    - Risk & Compliance Board
+    - Resource Optimization Board
+    - Security Posture Board
+    - Innovation & AI Board
+    - Financial Governance Board
+    - Integration Health Board
+    
+  contact:
+    name: UI/UX Engineering Team
+    email: frontend@aevenoperation.com
+  license:
+    name: Proprietary
+
+servers:
+  - url: https://dev-acp-ui.azurewebsites.net/api/v1
+    description: Development environment
+  - url: https://staging-acp-ui.azurewebsites.net/api/v1
+    description: Staging environment
+  - url: https://prod-acp-ui.azurewebsites.net/api/v1
+    description: Production environment
+
+security:
+  - AzureAD: []
+
+tags:
+  - name: Dashboard
+    description: Main dashboard operations
+  - name: Boards
+    description: Governance board operations
+  - name: Metrics
+    description: Platform metrics
+
+paths:
+  /dashboard/overview:
+    get:
+      summary: Get dashboard overview
+      description: Retrieve high-level platform overview data
+      operationId: getDashboardOverview
+      tags:
+        - Dashboard
+      responses:
+        '200':
+          description: Dashboard overview data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardOverview'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/{boardType}:
+    parameters:
+      - name: boardType
+        in: path
+        required: true
+        description: Type of governance board
+        schema:
+          type: string
+          enum: 
+            - strategic
+            - operational
+            - risk-compliance
+            - resource-optimization
+            - security
+            - innovation
+            - financial
+            - integration
+    
+    get:
+      summary: Get board data
+      description: Retrieve data for a specific governance board
+      operationId: getBoardData
+      tags:
+        - Boards
+      parameters:
+        - name: timeRange
+          in: query
+          description: Time range for historical data
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d, 90d]
+            default: 24h
+      responses:
+        '200':
+          description: Board data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BoardData'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /boards/strategic:
+    get:
+      summary: Get strategic governance board
+      description: Executive-level strategic metrics and insights
+      operationId: getStrategicBoard
+      tags:
+        - Boards
+      responses:
+        '200':
+          description: Strategic board data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BoardData'
+                  - type: object
+                    properties:
+                      strategicMetrics:
+                        $ref: '#/components/schemas/StrategicMetrics'
+
+  /boards/operational:
+    get:
+      summary: Get operational governance board
+      description: Day-to-day operational metrics and health indicators
+      operationId: getOperationalBoard
+      tags:
+        - Boards
+      responses:
+        '200':
+          description: Operational board data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BoardData'
+                  - type: object
+                    properties:
+                      operationalMetrics:
+                        $ref: '#/components/schemas/OperationalMetrics'
+
+  /boards/risk-compliance:
+    get:
+      summary: Get risk and compliance board
+      description: Compliance scores, violations, and risk indicators
+      operationId: getRiskComplianceBoard
+      tags:
+        - Boards
+      responses:
+        '200':
+          description: Risk and compliance board data
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/BoardData'
+                  - type: object
+                    properties:
+                      complianceMetrics:
+                        $ref: '#/components/schemas/ComplianceMetrics'
+
+  /metrics/realtime:
+    get:
+      summary: Get real-time metrics
+      description: Current platform metrics (refreshed every 30 seconds)
+      operationId: getRealtimeMetrics
+      tags:
+        - Metrics
+      responses:
+        '200':
+          description: Real-time metrics
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RealtimeMetrics'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /metrics/timeseries:
+    get:
+      summary: Get time series metrics
+      description: Historical metrics over time
+      operationId: getTimeSeriesMetrics
+      tags:
+        - Metrics
+      parameters:
+        - name: metric
+          in: query
+          required: true
+          description: Metric name
+          schema:
+            type: string
+            example: compliance-score
+        - name: timeRange
+          in: query
+          required: true
+          schema:
+            type: string
+            enum: [1h, 24h, 7d, 30d, 90d]
+        - name: granularity
+          in: query
+          schema:
+            type: string
+            enum: [1m, 5m, 1h, 1d]
+            default: 1h
+      responses:
+        '200':
+          description: Time series data
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TimeSeriesData'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+  /alerts:
+    get:
+      summary: List active alerts
+      description: Get current platform alerts and notifications
+      operationId: listAlerts
+      tags:
+        - Dashboard
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, acknowledged, resolved]
+            default: active
+      responses:
+        '200':
+          description: List of alerts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  alerts:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Alert'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimitExceeded'
+        '500':
+          $ref: '#/components/responses/InternalError'
+
+components:
+  securitySchemes:
+    AzureAD:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/authorize
+          tokenUrl: https://login.microsoftonline.com/{tenant-id}/oauth2/v2.0/token
+          scopes:
+            api://acp-ui/Dashboard.Read: Read dashboard data
+
+  schemas:
+    DashboardOverview:
+      type: object
+      required:
+        - timestamp
+        - projects
+        - policies
+        - deployments
+        - compliance
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        projects:
+          type: object
+          properties:
+            total:
+              type: integer
+            healthy:
+              type: integer
+            degraded:
+              type: integer
+            critical:
+              type: integer
+        policies:
+          type: object
+          properties:
+            total:
+              type: integer
+            active:
+              type: integer
+            violations:
+              type: integer
+        deployments:
+          type: object
+          properties:
+            inProgress:
+              type: integer
+            completed24h:
+              type: integer
+            failed24h:
+              type: integer
+        compliance:
+          type: object
+          properties:
+            score:
+              type: number
+              format: float
+              minimum: 0
+              maximum: 100
+            trends:
+              type: array
+              items:
+                type: object
+                properties:
+                  date:
+                    type: string
+                    format: date
+                  score:
+                    type: number
+                    format: float
+
+    BoardData:
+      type: object
+      required:
+        - boardType
+        - timestamp
+        - metrics
+      properties:
+        boardType:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        metrics:
+          type: array
+          items:
+            $ref: '#/components/schemas/Metric'
+        alerts:
+          type: array
+          items:
+            $ref: '#/components/schemas/Alert'
+        recommendations:
+          type: array
+          items:
+            $ref: '#/components/schemas/Recommendation'
+
+    Metric:
+      type: object
+      required:
+        - id
+        - name
+        - value
+      properties:
+        id:
+          type: string
+          description: Metric identifier
+          example: compliance-score
+        name:
+          type: string
+          description: Human-readable metric name
+          example: Compliance Score
+        value:
+          oneOf:
+            - type: number
+            - type: string
+          description: Current metric value
+        unit:
+          type: string
+          description: Unit of measurement
+          example: percent
+        trend:
+          type: string
+          enum: [up, down, stable]
+          description: Trend direction
+        threshold:
+          type: number
+          description: Alert threshold value
+        status:
+          type: string
+          enum: [healthy, warning, critical]
+        history:
+          type: array
+          description: Historical values
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              value:
+                type: number
+
+    StrategicMetrics:
+      type: object
+      properties:
+        platformGrowth:
+          type: object
+          properties:
+            projectsAdded:
+              type: integer
+            resourcesGrowth:
+              type: number
+              description: Growth percentage
+        innovationIndex:
+          type: number
+          description: AI/innovation adoption score
+        timeToValue:
+          type: string
+          format: duration
+          description: Average time from deployment to value
+        stakeholderSatisfaction:
+          type: number
+          minimum: 0
+          maximum: 100
+
+    OperationalMetrics:
+      type: object
+      properties:
+        uptime:
+          type: number
+          description: Platform uptime percentage
+        incidentCount:
+          type: integer
+        meanTimeToRecover:
+          type: string
+          format: duration
+        deploymentFrequency:
+          type: integer
+          description: Deployments per week
+        automationRate:
+          type: number
+          description: Percentage of automated operations
+
+    ComplianceMetrics:
+      type: object
+      properties:
+        overallScore:
+          type: number
+          minimum: 0
+          maximum: 100
+        frameworkScores:
+          type: object
+          properties:
+            gdpr:
+              type: number
+            dora:
+              type: number
+            nis2:
+              type: number
+        violations:
+          type: object
+          properties:
+            total:
+              type: integer
+            critical:
+              type: integer
+            high:
+              type: integer
+            medium:
+              type: integer
+            low:
+              type: integer
+        remediationRate:
+          type: number
+          description: Percentage of violations remediated
+
+    Alert:
+      type: object
+      required:
+        - id
+        - severity
+        - message
+        - timestamp
+        - status
+      properties:
+        id:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        message:
+          type: string
+        description:
+          type: string
+        source:
+          type: string
+          description: Alert source (project, component)
+        status:
+          type: string
+          enum: [active, acknowledged, resolved]
+        timestamp:
+          type: string
+          format: date-time
+        acknowledgedBy:
+          type: string
+        acknowledgedAt:
+          type: string
+          format: date-time
+        actionUrl:
+          type: string
+          format: uri
+          description: Link to take action on alert
+
+    Recommendation:
+      type: object
+      required:
+        - id
+        - title
+        - priority
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        category:
+          type: string
+          enum: [cost, security, performance, compliance]
+        potentialImpact:
+          type: string
+          description: Expected impact of implementing recommendation
+        actionItems:
+          type: array
+          items:
+            type: string
+        estimatedEffort:
+          type: string
+          description: Estimated effort to implement
+
+    RealtimeMetrics:
+      type: object
+      required:
+        - timestamp
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        activeUsers:
+          type: integer
+        apiRequestRate:
+          type: number
+          description: Requests per second
+        errorRate:
+          type: number
+          description: Error rate percentage
+        resourceUtilization:
+          type: object
+          properties:
+            cpu:
+              type: number
+            memory:
+              type: number
+            storage:
+              type: number
+
+    TimeSeriesData:
+      type: object
+      required:
+        - metric
+        - dataPoints
+      properties:
+        metric:
+          type: string
+        timeRange:
+          type: string
+        granularity:
+          type: string
+        dataPoints:
+          type: array
+          items:
+            type: object
+            properties:
+              timestamp:
+                type: string
+                format: date-time
+              value:
+                type: number
+        aggregation:
+          type: string
+          enum: [avg, min, max, sum]
+
+    Error:
+      type: object
+      required:
+        - code
+        - message
+        - requestId
+        - timestamp
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        requestId:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+  responses:
+    Unauthorized:
+      description: Authentication required
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    ValidationError:
+      description: Request validation failed
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    RateLimitExceeded:
+      description: Rate limit exceeded
+      headers:
+        X-RateLimit-Limit:
+          schema:
+            type: integer
+        X-RateLimit-Remaining:
+          schema:
+            type: integer
+        Retry-After:
+          schema:
+            type: integer
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+
+    InternalError:
+      description: Internal server error
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
