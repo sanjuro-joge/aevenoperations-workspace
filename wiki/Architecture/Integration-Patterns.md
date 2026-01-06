@@ -137,11 +137,39 @@ public class PoliciesController : ControllerBase
         [FromBody] PolicyCreateRequest request,
         CancellationToken cancellationToken = default)
     {
+        // Step 1: Validate model state (automatic validation from data annotations)
         if (!ModelState.IsValid)
         {
-            return BadRequest(ModelState);
+            return BadRequest(new ValidationProblemDetails(ModelState));
         }
 
+        // Step 2: Additional business validation
+        if (request.Rules.Count > 100)
+        {
+            return BadRequest(new ErrorResponse
+            {
+                Code = "VALIDATION_FAILED",
+                Message = "Maximum 100 rules per policy",
+                RequestId = HttpContext.TraceIdentifier
+            });
+        }
+
+        // Step 3: Validate and sanitize expressions to prevent injection attacks
+        foreach (var rule in request.Rules)
+        {
+            if (!IsValidExpression(rule.Condition))
+            {
+                return BadRequest(new ErrorResponse
+                {
+                    Code = "INVALID_EXPRESSION",
+                    Message = "Rule condition contains unsafe characters or keywords",
+                    Details = new { RuleId = rule.Id },
+                    RequestId = HttpContext.TraceIdentifier
+                });
+            }
+        }
+
+        // Step 4: Proceed with policy creation
         var policy = await _policyService.CreatePolicyAsync(request, cancellationToken);
 
         return CreatedAtAction(
@@ -149,8 +177,193 @@ public class PoliciesController : ControllerBase
             new { id = policy.Id },
             policy);
     }
+
+    // Input validation helper - prevents injection attacks
+    private bool IsValidExpression(string expression)
+    {
+        if (string.IsNullOrWhiteSpace(expression))
+            return false;
+
+        // Reject SQL injection patterns
+        var sqlKeywords = new[] { "DROP", "DELETE", "INSERT", "UPDATE", "EXEC", "EXECUTE", "--", "/*", "*/", "xp_" };
+        if (sqlKeywords.Any(keyword => expression.Contains(keyword, StringComparison.OrdinalIgnoreCase)))
+            return false;
+
+        // Reject command injection patterns (allow parentheses for valid expressions)
+        var commandChars = new[] { ";", "|", "&", "`", "$" };
+        if (commandChars.Any(c => expression.Contains(c)))
+            return false;
+
+        // Additional custom expression validation can be implemented here.
+        // For example, integrate a safe expression parser/evaluator (e.g., Flee, NCalc with restrictions)
+        // that only allows a restricted set of operations and disallows reflection, I/O, or process execution.
+        //
+        // This sample returns true once the basic injection checks above have passed.
+        return true;
+    }
 }
 ```
+
+#### Input Validation Best Practices
+
+**Security Note**: Always validate and sanitize user input to prevent injection attacks.
+
+##### Model Validation (Data Annotations)
+
+```csharp
+public class PolicyCreateRequest
+{
+    [Required(ErrorMessage = "Policy name is required")]
+    [StringLength(100, MinimumLength = 3, ErrorMessage = "Name must be 3-100 characters")]
+    [RegularExpression(@"^[a-zA-Z0-9\-_]+$", ErrorMessage = "Name can only contain letters, numbers, hyphens, and underscores")]
+    public string Name { get; set; }
+
+    [Required]
+    [StringLength(500)]
+    public string Description { get; set; }
+
+    [Required]
+    [EnumDataType(typeof(PolicyScope))]
+    public string Scope { get; set; }
+
+    [Required]
+    [MinLength(1, ErrorMessage = "At least one rule is required")]
+    [MaxLength(100, ErrorMessage = "Maximum 100 rules allowed")]
+    public List<PolicyRule> Rules { get; set; }
+}
+
+public class PolicyRule
+{
+    [Required]
+    [StringLength(50)]
+    public string Type { get; set; }
+
+    [Required]
+    [StringLength(1000)]
+    public string Condition { get; set; }  // Will be validated separately for injection
+
+    [Required]
+    [EnumDataType(typeof(PolicyAction))]
+    public string Action { get; set; }
+}
+```
+
+##### SQL Injection Protection
+
+**✅ DO** - Use parameterized queries or Entity Framework:
+
+```csharp
+// Entity Framework (ORM) - automatically parameterizes
+var policies = await _context.Policies
+    .Where(p => p.Name == userInput)  // Safe - parameterized
+    .ToListAsync();
+
+// ADO.NET with parameters
+using var command = connection.CreateCommand();
+command.CommandText = "SELECT * FROM Policies WHERE Name = @name";
+command.Parameters.AddWithValue("@name", userInput);  // Safe - parameterized
+```
+
+**❌ DON'T** - Concatenate user input into SQL:
+
+```csharp
+// VULNERABLE to SQL injection!
+var query = $"SELECT * FROM Policies WHERE Name = '{userInput}'";
+```
+
+##### XSS (Cross-Site Scripting) Protection
+
+**✅ DO** - Encode output and use Content Security Policy:
+
+```csharp
+// Razor Views - automatic HTML encoding
+<p>@Model.UserInput</p>  // Safe - auto-encoded
+
+// Manual encoding when needed
+var encoded = System.Net.WebUtility.HtmlEncode(userInput);
+
+// Content Security Policy header
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.Add("Content-Security-Policy", 
+        "default-src 'self'; script-src 'self'");
+    await next();
+});
+```
+
+**❌ DON'T** - Render unencoded user input:
+
+```csharp
+// VULNERABLE to XSS!
+<div>@Html.Raw(Model.UserInput)</div>
+```
+
+##### Command Injection Protection
+
+**✅ DO** - Use APIs instead of shell commands:
+
+```csharp
+// Safe - using Azure SDK
+var blobClient = new BlobClient(connectionString, containerName, blobName);
+await blobClient.DownloadToAsync(localPath);
+```
+
+**❌ DON'T** - Execute shell commands with user input:
+
+```csharp
+// VULNERABLE to command injection!
+var process = Process.Start("bash", $"-c 'cat {userInput}'");
+```
+
+##### Path Traversal Protection
+
+**✅ DO** - Validate and sanitize file paths:
+
+```csharp
+public IActionResult DownloadFile(string filename)
+{
+    // Validate filename
+    if (string.IsNullOrWhiteSpace(filename) || 
+        filename.Contains("..") || 
+        Path.GetInvalidFileNameChars().Any(c => filename.Contains(c)))
+    {
+        return BadRequest("Invalid filename");
+    }
+
+    // Use safe path combination
+    var safeDirectory = Path.GetFullPath("/var/data/files");
+
+    // Ensure base directory ends with a directory separator to avoid prefix bypasses
+    if (!safeDirectory.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal) &&
+        !safeDirectory.EndsWith(Path.AltDirectorySeparatorChar.ToString(), StringComparison.Ordinal))
+    {
+        safeDirectory += Path.DirectorySeparatorChar;
+    }
+
+    var requestedPath = Path.GetFullPath(Path.Combine(safeDirectory, filename));
+
+    // Ensure path is within allowed directory (with appropriate case sensitivity)
+    var comparison = OperatingSystem.IsWindows()
+        ? StringComparison.OrdinalIgnoreCase
+        : StringComparison.Ordinal;
+
+    if (!requestedPath.StartsWith(safeDirectory, comparison))
+    {
+        return BadRequest("Path traversal detected");
+    }
+
+    return PhysicalFile(requestedPath, "application/octet-stream");
+}
+```
+
+**❌ DON'T** - Concatenate user input into file paths:
+
+```csharp
+// VULNERABLE to path traversal!
+var path = $"/var/data/files/{userInput}";  // userInput could be "../../etc/passwd"
+```
+
+---
 
 #### Client-Side with Retry Logic (.NET 9)
 
@@ -649,6 +862,71 @@ public class EventProcessor : IEventProcessor
 - Expect immediate processing
 - Rely on event ordering (use sequences if needed)
 - Process events synchronously if long-running
+
+### Event Data Sensitivity Guidelines
+
+**Security Note**: Event Grid events are logged and may be visible to Event Grid administrators, multiple subscribers, and monitoring systems. Never include sensitive information directly in events.
+
+#### ✅ SAFE to Include
+
+- Resource IDs (UUIDs/GUIDs)
+- Event types and categories
+- Timestamps
+- Status indicators
+- Public metadata
+- Non-sensitive counters/metrics
+
+#### ⚠️ USE REFERENCES For
+
+- User information (use user IDs, not names/emails)
+- Policy/configuration details (use IDs, fetch via API)
+- Resource details (use resource IDs, not full configurations)
+- Error details (use error codes, not full messages)
+
+#### ❌ NEVER Include
+
+- Passwords, secrets, or API keys
+- Personal Identifiable Information (PII)
+- Full connection strings or credentials
+- Sensitive business data
+- Full stack traces or error details
+- Authentication tokens
+
+#### Example - BEFORE (Risky ❌):
+
+```json
+{
+  "eventType": "PatchCompleted",
+  "data": {
+    "userName": "john.doe@company.com",        // ❌ PII
+    "systemPassword": "MyP@ssw0rd!",            // ❌ Secret
+    "systemDetails": {
+      "ipAddress": "192.168.1.100",            // ⚠️ Sensitive
+      "connectionString": "Server=...",         // ❌ Credential
+      "errorMessage": "Full stack trace..."    // ❌ Info disclosure
+    }
+  }
+}
+```
+
+#### Example - AFTER (Secure ✅):
+
+```json
+{
+  "eventType": "PatchCompleted",
+  "data": {
+    "userId": "a1b2c3d4-5678-90ab-cdef-1234567890ab",  // ✅ Reference
+    "systemId": "sys-12345",                            // ✅ Reference
+    "status": "success",                                // ✅ Safe
+    "patchesApplied": 15,                               // ✅ Safe metric
+    "errorCode": "NONE",                                // ✅ Safe
+    "timestamp": "2026-01-06T10:00:00Z",                // ✅ Safe
+    "detailsUrl": "/api/v1/patches/sys-12345/history"   // ✅ Fetch via API
+  }
+}
+```
+
+**Best Practice**: Treat events as "notifications with references" rather than "data transfers". Subscribers should use the event to know something happened, then call the appropriate API to fetch full details with proper authentication and authorization.
 
 ---
 
