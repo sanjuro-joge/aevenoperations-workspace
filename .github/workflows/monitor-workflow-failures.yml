@@ -1,0 +1,409 @@
+name: Monitor Workflow Failures (Workspace-Wide)
+
+# This workflow monitors failures across ALL 5 workspace repositories
+# It runs on a schedule and checks for recent workflow failures via GitHub API
+
+on:
+  schedule:
+    # Run every 15 minutes to catch failures quickly
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      repository:
+        description: 'Repository to check (e.g., ai-control-plane)'
+        required: false
+        type: string
+      workflow_run_id:
+        description: 'Specific workflow run ID to analyze'
+        required: false
+        type: string
+      lookback_minutes:
+        description: 'Minutes to look back for failures (default: 20)'
+        required: false
+        type: number
+        default: 20
+
+permissions:
+  contents: read
+  issues: write
+  actions: read
+
+jobs:
+  discover-failures:
+    runs-on: ubuntu-latest
+    outputs:
+      failures: ${{ steps.scan.outputs.failures }}
+      failure_count: ${{ steps.scan.outputs.failure_count }}
+
+    steps:
+      - name: Checkout workspace repository
+        uses: actions/checkout@v4
+
+      - name: Scan repositories for recent failures
+        id: scan
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WORKSPACE_PAT || secrets.GITHUB_TOKEN }}
+        run: |
+          $reposConfig = Get-Content -Path .automation/repos.json -Raw | ConvertFrom-Json
+
+          $lookbackMinutes = if ("${{ inputs.lookback_minutes }}") { [int]"${{ inputs.lookback_minutes }}" } else { 20 }
+          $since = (Get-Date).AddMinutes(-$lookbackMinutes).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+
+          Write-Host "Scanning for failures since: $since"
+
+          $allFailures = @()
+
+          # Handle manual trigger for specific run
+          if ("${{ inputs.workflow_run_id }}") {
+            $repoName = "${{ inputs.repository }}"
+            if (-not $repoName) {
+              Write-Host "❌ Repository parameter required when specifying workflow_run_id"
+              exit 1
+            }
+
+            $repoConfig = $reposConfig.repositories | Where-Object { $_.id -eq $repoName }
+            if (-not $repoConfig -or -not $repoConfig.automation.failure_detection.enabled) {
+              Write-Host "⚠️ Repository not configured or failure detection disabled"
+              exit 0
+            }
+
+            $allFailures += @{
+              repo_id = $repoName
+              workflow_run_id = "${{ inputs.workflow_run_id }}"
+            }
+          } else {
+            # Scan all or specified repository
+            $reposToScan = if ("${{ inputs.repository }}") {
+              $reposConfig.repositories | Where-Object { $_.id -eq "${{ inputs.repository }}" }
+            } else {
+              $reposConfig.repositories
+            }
+
+            foreach ($repo in $reposToScan) {
+              if (-not $repo.automation.failure_detection.enabled) {
+                Write-Host "ℹ️ Skipping $($repo.id) - failure detection disabled"
+                continue
+              }
+
+              $repoFullName = "aevenoperation/$($repo.id)"
+              Write-Host "Scanning $repoFullName..."
+
+              try {
+                $runs = gh api "repos/$repoFullName/actions/runs?status=failure&per_page=10" | ConvertFrom-Json
+
+                foreach ($run in $runs.workflow_runs) {
+                  # Check if run is within lookback window
+                  $runCreated = [DateTime]::Parse($run.created_at, [System.Globalization.CultureInfo]::InvariantCulture)
+                  $sinceDate = [DateTime]::Parse($since, [System.Globalization.CultureInfo]::InvariantCulture)
+                  if ($runCreated -lt $sinceDate) {
+                    continue
+                  }
+
+                  $excluded = $false
+                  foreach ($pattern in $repo.automation.failure_detection.exclude_workflows) {
+                    if ($run.name -like $pattern) {
+                      Write-Host "  ↳ Excluded: $($run.name) (pattern: $pattern)"
+                      $excluded = $true
+                      break
+                    }
+                  }
+
+                  if (-not $excluded) {
+                    Write-Host "  ✓ Found failure: $($run.name) (Run: $($run.id))"
+                    $allFailures += @{
+                      repo_id = $repo.id
+                      workflow_run_id = $run.id
+                    }
+                  }
+                }
+              } catch {
+                Write-Host "⚠️ Failed to query $repoFullName : $_"
+              }
+            }
+          }
+
+          $failureCount = $allFailures.Count
+          Write-Host ""
+          Write-Host "Found $failureCount failure(s) to process"
+
+          if ($failureCount -eq 0) {
+            "failures=[]" >> $env:GITHUB_OUTPUT
+            "failure_count=0" >> $env:GITHUB_OUTPUT
+          } else {
+            $failuresJson = $allFailures | ConvertTo-Json -Compress -Depth 10
+            "failures=$failuresJson" >> $env:GITHUB_OUTPUT
+            "failure_count=$failureCount" >> $env:GITHUB_OUTPUT
+          }
+
+  process-failures:
+    needs: discover-failures
+    runs-on: ubuntu-latest
+    if: needs.discover-failures.outputs.failure_count > 0
+    strategy:
+      matrix:
+        failure: ${{ fromJson(needs.discover-failures.outputs.failures) }}
+      fail-fast: false
+      max-parallel: 3
+
+    steps:
+      - name: Checkout workspace repository
+        uses: actions/checkout@v4
+
+      - name: Analyze and process workflow failure
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.WORKSPACE_PAT || secrets.GITHUB_TOKEN }}
+          REPO_ID: ${{ matrix.failure.repo_id }}
+          WORKFLOW_RUN_ID: ${{ matrix.failure.workflow_run_id }}
+        run: |
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          Write-Host "Processing: $env:REPO_ID / Run $env:WORKFLOW_RUN_ID"
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+          $repoFullName = "aevenoperation/$env:REPO_ID"
+          $runId = $env:WORKFLOW_RUN_ID
+
+          # Get workflow run details
+          $runDetails = gh api "repos/$repoFullName/actions/runs/$runId" | ConvertFrom-Json
+          $workflowName = $runDetails.name
+          $branch = $runDetails.head_branch
+          $commitSha = $runDetails.head_sha
+
+          # Handle commits safely (may be null for scheduled/manual runs)
+          if ($null -ne $runDetails.head_commit) {
+            $commitMessage = $runDetails.head_commit.message -split "`n" | Select-Object -First 1
+            if ($runDetails.head_commit.author -and $runDetails.head_commit.author.name) {
+              $commitAuthor = $runDetails.head_commit.author.name
+            } else {
+              $commitAuthor = 'Unknown author'
+            }
+          } else {
+            $commitMessage = '(no commit associated)'
+            $commitAuthor = 'Unknown author'
+          }
+
+          # Calculate duration
+          $created = [DateTime]::Parse($runDetails.created_at, [System.Globalization.CultureInfo]::InvariantCulture)
+          $updated = [DateTime]::Parse($runDetails.updated_at, [System.Globalization.CultureInfo]::InvariantCulture)
+          $duration = [Math]::Round(($updated - $created).TotalMinutes, 2)
+
+          # Determine environment and severity
+          $environment = switch -Regex ($branch) {
+            '^main$|^master$' { 'prod' }
+            '^staging' { 'staging' }
+            '^test' { 'test' }
+            default { 'dev' }
+          }
+
+          $severity = switch ($environment) {
+            'prod' { 'critical' }
+            'staging' { 'high' }
+            default { 'medium' }
+          }
+
+          Write-Host "Workflow: $workflowName"
+          Write-Host "Environment: $environment, Severity: $severity"
+
+          # Get failed jobs and analyze errors
+          $jobs = gh api "repos/$repoFullName/actions/runs/$runId/jobs" | ConvertFrom-Json
+          $failedJobs = $jobs.jobs | Where-Object { $_.conclusion -eq 'failure' }
+
+          $errorSummary = @()
+          $jobNames = @()
+          $detectedComponents = @()
+
+          foreach ($job in $failedJobs) {
+            $jobNames += $job.name
+
+            try {
+              $logs = gh api "repos/$repoFullName/actions/jobs/$($job.id)/logs"
+
+              # Extract error lines using more specific patterns to avoid false positives
+              $errorLines = $logs -split "`n" | Where-Object {
+                ($_ -match '::error::') -or
+                ($_ -match '^\s*(ERROR|Error|FATAL|Fatal|Exception)\b[:\s]') -or
+                ($_ -match '\blevel\s*=\s*error\b') -or
+                ($_ -match '\bfatal:') -or
+                (($_ -match '\b(failed|exception)\b') -and ($_ -match '\b(exit code|status|failure)\b'))
+              } | Select-Object -First 3
+
+              if ($errorLines) {
+                $errorSummary += "Job: $($job.name)"
+                $errorSummary += $errorLines -join "`n"
+
+                # Detect component using more specific command and file/path patterns
+                if ($logs -match '\bterraform\s+(init|plan|apply|destroy)\b|\.tf(\b|")') { $detectedComponents += 'terraform' }
+                if ($logs -match '\bdotnet\s+(build|test|run|publish|restore)\b|\.csproj\b') { $detectedComponents += 'dotnet' }
+                if ($logs -match '\b(docker|docker-compose)\s+\S+|Dockerfile\b') { $detectedComponents += 'docker' }
+                if ($logs -match '\bnpm\s+(install|ci|run|test)\b|\b(node|node\.exe)\s+\S+|package\.json\b') { $detectedComponents += 'npm' }
+                if ($logs -match '\bpython[0-9.]*\s+\S+|\.py\b|requirements\.txt\b') { $detectedComponents += 'python' }
+                if ($logs -match '\b(powershell|pwsh)(\.exe)?\b|\.(ps1|psm1)\b') { $detectedComponents += 'powershell' }
+                if ($logs -match '\btsc\b|\.ts\b') { $detectedComponents += 'typescript' }
+              }
+            } catch {
+              $errorSummary += "Job: $($job.name) - Could not retrieve logs"
+            }
+          }
+
+          $component = if ($detectedComponents.Count -gt 0) {
+            $detectedComponents | Group-Object | Sort-Object Count -Descending | Select-Object -First 1 -ExpandProperty Name
+          } else {
+            'unknown'
+          }
+
+          $errorText = ($errorSummary -join "`n")
+          if ($errorText.Length -gt 500) {
+            try {
+              $errorText = $errorText.Substring(0, 500)
+            } catch {
+              # Fallback in case of UTF-8 boundary issues
+              $errorText = $errorText.Substring(0, [Math]::Min(499, $errorText.Length))
+            }
+            $errorText += "..."
+          }
+
+          # Check for duplicate issues
+          $reposConfig = Get-Content -Path .automation/repos.json -Raw | ConvertFrom-Json
+          $repoConfig = $reposConfig.repositories | Where-Object { $_.id -eq $env:REPO_ID }
+
+          if (-not $repoConfig) {
+            Write-Host "⚠️ No repository configuration found for ID '$($env:REPO_ID)'. Using default lookback_days of 7."
+            $lookbackDays = 7
+          } else {
+            $lookbackDays = $repoConfig.automation.failure_detection.deduplication.lookback_days
+          }
+
+          $lookbackDate = (Get-Date).AddDays(-$lookbackDays).ToString('yyyy-MM-ddTHH:mm:ssZ')
+
+          # Escape special characters in workflow name for GitHub search
+          function Escape-GitHubSearchLiteral {
+            param([string]$Text)
+            if ($null -eq $Text) { return "" }
+            return $Text.Replace('\', '\\').Replace('"', '\"').Replace(':', '\:').Replace('(', '\(').Replace(')', '\)')
+          }
+
+          $escapedWorkflowName = Escape-GitHubSearchLiteral -Text $workflowName
+          $searchQuery = "repo:$repoFullName is:issue is:open `"Workflow Failure`" `"$escapedWorkflowName`" in:title created:>$lookbackDate"
+
+          $isDuplicate = $false
+          $existingIssueNumber = $null
+
+          try {
+            $searchResults = gh api "search/issues?q=$([System.Uri]::EscapeDataString($searchQuery))" | ConvertFrom-Json
+            if ($searchResults.total_count -gt 0) {
+              $existingIssue = $searchResults.items[0]
+              Write-Host "✓ Found duplicate issue: #$($existingIssue.number)"
+              $isDuplicate = $true
+              $existingIssueNumber = $existingIssue.number
+            }
+          } catch {
+            Write-Host "⚠️ Failed to search for duplicates: $_"
+          }
+
+          # Create or update issue
+          $workflowRunUrl = "https://github.com/$repoFullName/actions/runs/$runId"
+          $commitUrl = "https://github.com/$repoFullName/commit/$commitSha"
+
+          if ($isDuplicate) {
+            $comment = "## 🔁 Additional Failure Detected`n`n"
+            $comment += "This workflow has failed again. See the [latest run]($workflowRunUrl) for details.`n`n"
+            $comment += "**Detection time**: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss UTC')"
+
+            try {
+              gh issue comment $existingIssueNumber --repo $repoFullName --body "$comment"
+              Write-Host "✓ Comment added to existing issue #$existingIssueNumber"
+            } catch {
+              Write-Host "⚠️ Failed to add comment: $_"
+            }
+          } else {
+            $issueTitle = "Workflow Failure: $workflowName"
+
+            $issueBody = "## 🔴 Workflow Failure Detected`n`n"
+            $issueBody += "A workflow failure has been automatically detected and analyzed.`n`n"
+            $issueBody += "### Workflow Information`n"
+            $issueBody += "- **Workflow**: [$workflowName]($workflowRunUrl)`n"
+            $issueBody += "- **Run ID**: $runId`n"
+            $issueBody += "- **Failed Jobs**: $($jobNames -join ', ')`n"
+            $issueBody += "- **Duration**: $duration minutes`n`n"
+            $issueBody += "### Environment Context`n"
+            $issueBody += "- **Environment**: $environment`n"
+            $issueBody += "- **Branch**: `$branch`n"
+            $issueBody += "- **Commit**: [$($commitSha.Substring(0,7))]($commitUrl)`n"
+            $issueBody += "- **Author**: $commitAuthor`n"
+            $issueBody += "- **Message**: $commitMessage`n`n"
+            $issueBody += "### Error Analysis`n"
+            $issueBody += "- **Severity**: $severity`n"
+            $issueBody += "- **Component**: $component`n`n"
+            $issueBody += "**Error Summary:**`n```text`n$errorText`n```n`n"
+            $issueBody += "### Recommended Actions`n"
+            $issueBody += "1. Review the [workflow run logs]($workflowRunUrl) for detailed error information`n"
+            $issueBody += "2. Check the [commit changes]($commitUrl) for potential issues`n"
+            $issueBody += "3. Verify environment-specific configurations`n"
+            $issueBody += "4. Contact the assigned team if assistance is needed`n`n"
+            $issueBody += "---`n`n"
+            $issueBody += "*This issue was automatically created by the Workspace-Wide Failure Detection System.*`n"
+            $issueBody += "*Repository: $repoFullName*`n"
+            $issueBody += "*Detection time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss UTC')*"
+
+            $labels = @('workflow-failure', $severity, $component)
+
+            $assignees = @()
+            $componentAssignments = $repoConfig.automation.failure_detection.component_assignments
+            if ($componentAssignments -and $componentAssignments.PSObject.Properties[$component]) {
+              $assignees = $componentAssignments.$component | ForEach-Object { $_ -replace '@', '' }
+            }
+
+            Write-Host "Creating issue with labels: $($labels -join ', ')"
+
+            # Create issue using gh CLI with proper escaping
+            $tempFile = [System.IO.Path]::GetTempFileName()
+            $issueBody | Out-File -FilePath $tempFile -Encoding UTF8
+
+            $ghArgs = @(
+              'issue', 'create',
+              '--repo', $repoFullName,
+              '--title', $issueTitle,
+              '--body-file', $tempFile
+            )
+
+            foreach ($label in $labels) {
+              $ghArgs += '--label'
+              $ghArgs += $label
+            }
+
+            foreach ($assignee in $assignees) {
+              $ghArgs += '--assignee'
+              $ghArgs += $assignee
+            }
+
+            try {
+              $issueUrl = & gh @ghArgs
+              Write-Host "✓ Issue created: $issueUrl"
+            } catch {
+              Write-Host "❌ Failed to create issue: $_"
+            } finally {
+              if (Test-Path $tempFile) {
+                Remove-Item $tempFile -ErrorAction SilentlyContinue
+              }
+            }
+          }
+
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+
+  summary:
+    needs: [discover-failures, process-failures]
+    runs-on: ubuntu-latest
+    if: always()
+
+    steps:
+      - name: Workflow summary
+        shell: pwsh
+        run: |
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          Write-Host "Workspace-Wide Failure Monitoring Summary"
+          Write-Host "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
+          Write-Host ""
+          Write-Host "Failures detected: ${{ needs.discover-failures.outputs.failure_count }}"
+          Write-Host "Status: ${{ needs.process-failures.result }}"
+          Write-Host ""
