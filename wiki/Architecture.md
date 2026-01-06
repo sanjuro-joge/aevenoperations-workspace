@@ -10,7 +10,7 @@ Welcome to the Architecture section. This section provides comprehensive technic
 
 ### Core Architecture Pages
 
-#### [System Overview](Architecture/System-Overview)
+#### [System Overview](Architecture-System-Overview)
 High-level architecture, component interactions, and data flow across the platform.
 
 **Topics covered:**
@@ -19,7 +19,7 @@ High-level architecture, component interactions, and data flow across the platfo
 - Data flow and communication patterns
 - Integration points and boundaries
 
-#### [Component Model](Architecture/Component-Model)
+#### [Component Model](Architecture-Component-Model)
 Detailed breakdown of platform components, their responsibilities, and interactions.
 
 **Topics covered:**
@@ -29,7 +29,40 @@ Detailed breakdown of platform components, their responsibilities, and interacti
 - Component dependencies
 - Responsibility boundaries
 
-#### [Hub-Spoke Topology](Architecture/Hub-Spoke-Topology)
+#### [Integration Overview](Architecture-Integration-Overview)
+Comprehensive cross-project integration map showing how all 5 platform projects integrate and communicate.
+
+**Topics covered:**
+- System context and project roles
+- Integration patterns (REST, events, shared resources)
+- Project interaction matrix
+- Cross-project authentication
+- Common integration scenarios
+- Data flow patterns
+
+#### [API Contracts](Architecture-API-Contracts)
+API specifications, versioning strategies, and integration examples for all platform projects.
+
+**Topics covered:**
+- API inventory for each project
+- Versioning and compatibility matrix
+- Authentication and authorization
+- Rate limiting and error handling
+- Sample integration code
+- Webhook integration
+
+#### [Dependency Matrix](Architecture-Dependency-Matrix)
+Runtime and build dependencies, deployment order, and version compatibility requirements.
+
+**Topics covered:**
+- Runtime dependencies between projects
+- Build and deployment dependencies
+- Shared infrastructure components
+- Version compatibility matrix
+- Dependency change management
+- Disaster recovery dependencies
+
+#### Hub-Spoke Topology *(Coming Soon)*
 Central workspace hub and managed repository spoke architecture.
 
 **Topics covered:**
@@ -39,7 +72,9 @@ Central workspace hub and managed repository spoke architecture.
 - Synchronization mechanisms
 - Dependency management
 
-#### [Security Architecture](Architecture/Security-Architecture)
+*Note: See [Repository Ecosystem](Overview-Repository-Ecosystem) for current hub-spoke documentation.*
+
+#### Security Architecture *(Coming Soon)*
 Security design, identity management, network security, and compliance controls.
 
 **Topics covered:**
@@ -49,7 +84,9 @@ Security design, identity management, network security, and compliance controls.
 - Secrets management
 - Compliance and audit controls
 
-#### [Multi-Cloud Architecture](Architecture/Multi-Cloud-Architecture)
+*Note: Security details are covered in [Integration Overview](Architecture-Integration-Overview) and [SECURITY.md](https://github.com/aevenoperation/ai-control-plane-workspace/blob/main/SECURITY.md).*
+
+#### Multi-Cloud Architecture *(Coming Soon)*
 Cross-cloud orchestration, abstraction layers, and unified operations.
 
 **Topics covered:**
@@ -59,7 +96,9 @@ Cross-cloud orchestration, abstraction layers, and unified operations.
 - Unified monitoring and observability
 - Multi-cloud deployment patterns
 
-#### [Data Architecture](Architecture/Data-Architecture)
+*Note: See [Multi-Cloud Strategy](Overview-Multi-Cloud-Strategy) for current multi-cloud documentation.*
+
+#### Data Architecture *(Coming Soon)*
 Data storage, state management, backup strategies, and data residency.
 
 **Topics covered:**
@@ -68,6 +107,8 @@ Data storage, state management, backup strategies, and data residency.
 - Backup and disaster recovery
 - Data residency requirements
 - Data lifecycle management
+
+*Note: Data architecture details are included in [System Overview](Architecture-System-Overview) and [Dependency Matrix](Architecture-Dependency-Matrix).*
 
 ---
 
@@ -105,7 +146,7 @@ Data storage, state management, backup strategies, and data residency.
             └───────────┘ └─────────┘ └─────────┘
 ```
 
-**Learn more**: [System Overview](Architecture/System-Overview)
+**Learn more**: [System Overview](Architecture-System-Overview)
 
 ---
 
@@ -120,7 +161,7 @@ Data storage, state management, backup strategies, and data residency.
 - Simplified dependency management
 - Unified documentation
 
-**Learn more**: [Hub-Spoke Topology](Architecture/Hub-Spoke-Topology)
+**Learn more**: [Repository Ecosystem](Overview-Repository-Ecosystem) and [Integration Overview](Architecture-Integration-Overview)
 
 ### Pattern 2: Multi-Cloud Abstraction
 **Provider-agnostic orchestration** with **cloud-specific implementations**.
@@ -131,7 +172,7 @@ Data storage, state management, backup strategies, and data residency.
 - Cost optimization
 - Disaster recovery
 
-**Learn more**: [Multi-Cloud Architecture](Architecture/Multi-Cloud-Architecture)
+**Learn more**: [Multi-Cloud Strategy](Overview-Multi-Cloud-Strategy) and [System Overview](Architecture-System-Overview)
 
 ### Pattern 3: Event-Driven Automation
 **Event triggers** drive **automated workflows** for responsive governance.
@@ -177,7 +218,7 @@ Data storage, state management, backup strategies, and data residency.
 
 - **ai-control-plane-workspace** - Central workspace hub
 
-**Learn more**: [Component Model](Architecture/Component-Model)
+**Learn more**: [Component Model](Architecture-Component-Model)
 
 ---
 
@@ -205,7 +246,7 @@ Data storage, state management, backup strategies, and data residency.
 - **Python** - Complex integration scenarios
 - **C#** - Robust automation applications
 
-**Learn more**: [System Overview](Architecture/System-Overview)
+**Learn more**: [System Overview](Architecture-System-Overview)
 
 ---
 
@@ -228,7 +269,7 @@ Data storage, state management, backup strategies, and data residency.
 - ✅ Regular security assessments
 - ✅ Automated vulnerability scanning
 
-**Learn more**: [Security Architecture](Architecture/Security-Architecture)
+**Learn more**: [Integration Overview](Architecture-Integration-Overview) and [SECURITY.md](https://github.com/aevenoperation/ai-control-plane-workspace/blob/main/SECURITY.md)
 
 ---
 
@@ -265,7 +306,7 @@ Data storage, state management, backup strategies, and data residency.
 - Resource utilization
 - Business metrics (policies, compliance)
 
-**Learn more**: [Monitoring Dashboards](Operations/Monitoring-Dashboards)
+**Learn more**: [Monitoring Dashboards](Operations-Monitoring-Dashboards)
 
 ---
 
@@ -301,7 +342,7 @@ Policy Evaluation & Remediation
 Action Execution
 ```
 
-**Learn more**: [System Overview](Architecture/System-Overview)
+**Learn more**: [System Overview](Architecture-System-Overview)
 
 ---
 
@@ -318,7 +359,7 @@ Action Execution
 - **Canary Deployment** - Gradual rollout
 - **Feature Flags** - Toggle features without deployment
 
-**Learn more**: [First Deployment](Getting-Started/First-Deployment)
+**Learn more**: [Quick Start Guide](Getting-Started-Quick-Start-Guide) and [Dependency Matrix](Architecture-Dependency-Matrix)
 
 ---
 
