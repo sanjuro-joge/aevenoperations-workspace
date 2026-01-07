@@ -1,0 +1,279 @@
+{
+  "folders": [
+    {
+      "name": "AI Control Plane",
+      "path": "ai-control-plane"
+    },
+    {
+      "name": "Documentation Service",
+      "path": "control-plane-docs-service"
+    },
+    {
+      "name": "VM Patching (Operations)",
+      "path": "vmpatching"
+    },
+    {
+      "name": "AISolution",
+      "path": "AISolution"
+    }
+  ],
+  "settings": {
+    // Workspace-wide settings
+    "files.autoSave": "onFocusChange",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      "source.fixAll": "explicit"
+    },
+    
+    // Terminal configuration
+    "terminal.integrated.defaultProfile.windows": "PowerShell",
+    "terminal.integrated.shellIntegration.enabled": true,
+    
+    // Git configuration
+    "git.autofetch": true,
+    "git.confirmSync": false,
+    "git.enableSmartCommit": true,
+    
+    // GitHub Copilot
+    "github.copilot.enable": {
+      "*": true,
+      "plaintext": true,
+      "markdown": true,
+      "yaml": true,
+      "json": true,
+      "jsonc": true,
+      "csharp": true,
+      "python": true,
+      "powershell": true,
+      "shellscript": true,
+      "dockerfile": true,
+      "terraform": true
+    },
+    
+    // Language-specific settings
+    "[csharp]": {
+      "editor.defaultFormatter": "ms-dotnettools.csharp"
+    },
+    "[python]": {
+      "editor.defaultFormatter": "ms-python.python"
+    },
+    "[powershell]": {
+      "editor.defaultFormatter": "ms-vscode.powershell"
+    },
+    "[terraform]": {
+      "editor.defaultFormatter": "hashicorp.terraform"
+    },
+    
+    // Terraform
+    "terraform.languageServer.enable": true,
+    "terraform.experimentalFeatures.validateOnSave": true,
+    
+    // Azure
+    "azureTerraform.terminal": "integrated",
+    
+    // Python
+    "python.defaultInterpreterPath": "${workspaceFolder:Documentation Service}/.venv/bin/python",
+    
+    // Security scanning
+    "files.associations": {
+      "*.tfvars": "terraform",
+      "*.hcl": "terraform"
+    }
+  },
+  "extensions": {
+    "recommendations": [
+      // Essential tools
+      "github.copilot",
+      "github.copilot-chat",
+      "github.vscode-pull-request-github",
+      
+      // Cloud & Infrastructure
+      "ms-azuretools.vscode-azureterraform",
+      "ms-azuretools.vscode-azureresourcegroups",
+      "ms-azuretools.vscode-azurefunctions",
+      "ms-vscode.azurecli",
+      "hashicorp.terraform",
+      "amazonwebservices.aws-toolkit-vscode",
+      "googlecloudtools.cloudcode",
+      
+      // Languages & Development
+      "ms-dotnettools.csharp",
+      "ms-dotnettools.csdevkit",
+      "ms-python.python",
+      "ms-python.vscode-pylance",
+      "ms-vscode.powershell",
+      
+      // Container & Docker
+      "ms-azuretools.vscode-docker",
+      "ms-kubernetes-tools.vscode-kubernetes-tools",
+      
+      // Code quality & Security
+      "ms-vscode.makefile-tools",
+      "editorconfig.editorconfig",
+      "davidanson.vscode-markdownlint",
+      "esbenp.prettier-vscode",
+      "redhat.vscode-yaml",
+      
+      // Productivity
+      "eamodio.gitlens",
+      "gruntfuggly.todo-tree",
+      "aaron-bond.better-comments",
+      "usernamehw.errorlens"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "🚀 First-Time Setup (Run Once)",
+        "type": "shell",
+        "command": "pwsh",
+        "args": [
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder:AISolution}/scripts/workspace-setup.ps1",
+          "-FirstRun"
+        ],
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "new",
+          "focus": true
+        },
+        "runOptions": {
+          "runOn": "folderOpen"
+        }
+      },
+      {
+        "label": "🔧 Verify Prerequisites",
+        "type": "shell",
+        "command": "pwsh",
+        "args": [
+          "-ExecutionPolicy",
+          "Bypass",
+          "-File",
+          "${workspaceFolder:AISolution}/scripts/verify-prerequisites.ps1"
+        ],
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "🔐 Azure Authentication Setup",
+        "type": "shell",
+        "command": "pwsh",
+        "args": [
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "az login --use-device-code; az account show"
+        ],
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "📦 Install .NET Dependencies",
+        "type": "shell",
+        "command": "dotnet",
+        "args": [
+          "restore",
+          "${workspaceFolder:AISolution}/AISolution.sln"
+        ],
+        "problemMatcher": "$msCompile",
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "🐍 Setup Python Environment (Docs Service)",
+        "type": "shell",
+        "command": "pwsh",
+        "args": [
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "cd '${workspaceFolder:Documentation Service}'; python -m venv .venv; .venv\\Scripts\\Activate.ps1; pip install -r requirements.txt"
+        ],
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "🏗️ Build AISolution",
+        "type": "shell",
+        "command": "dotnet",
+        "args": [
+          "build",
+          "${workspaceFolder:AISolution}/AISolution.sln",
+          "--configuration",
+          "Debug"
+        ],
+        "problemMatcher": "$msCompile",
+        "group": {
+          "kind": "build",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "🧪 Run Unit Tests",
+        "type": "shell",
+        "command": "dotnet",
+        "args": [
+          "test",
+          "${workspaceFolder:AISolution}/AISolution.sln",
+          "--configuration",
+          "Debug",
+          "--no-build"
+        ],
+        "problemMatcher": "$msCompile",
+        "group": {
+          "kind": "test",
+          "isDefault": true
+        }
+      },
+      {
+        "label": "📚 Open Documentation Index",
+        "type": "shell",
+        "command": "code",
+        "args": [
+          "${workspaceFolder:AI Control Plane}/DOCUMENTATION_INDEX.md"
+        ],
+        "problemMatcher": []
+      }
+    ]
+  },
+  "launch": {
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "AISolution (Debug)",
+        "type": "coreclr",
+        "request": "launch",
+        "preLaunchTask": "🏗️ Build AISolution",
+        "program": "${workspaceFolder:AISolution}/src/bin/Debug/net8.0/AISolution.dll",
+        "args": [],
+        "cwd": "${workspaceFolder:AISolution}/src",
+        "console": "internalConsole",
+        "stopAtEntry": false
+      },
+      {
+        "name": "Documentation Service (Python)",
+        "type": "python",
+        "request": "launch",
+        "program": "${workspaceFolder:Documentation Service}/src/api/main.py",
+        "console": "integratedTerminal",
+        "cwd": "${workspaceFolder:Documentation Service}"
+      }
+    ],
+    "compounds": []
+  }
+}
