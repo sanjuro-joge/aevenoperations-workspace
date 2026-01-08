@@ -1,0 +1,33 @@
+{
+  "workspaceVersion": "1.0.0",
+  "setupDate": "2026-01-08 11:15:33",
+  "projects": [
+    {
+      "primaryLanguage": "terraform",
+      "name": "AI Control Plane",
+      "type": "azure-infrastructure"
+    },
+    {
+      "primaryLanguage": "python",
+      "name": "Documentation Service",
+      "type": "python-service"
+    },
+    {
+      "primaryLanguage": "powershell",
+      "name": "VM Patching",
+      "type": "operations"
+    },
+    {
+      "primaryLanguage": "csharp",
+      "name": "AISolution",
+      "type": "dotnet-platform"
+    }
+  ],
+  "defaultEnvironment": "dev",
+  "environments": [
+    "dev",
+    "test",
+    "staging",
+    "prod"
+  ]
+}
