@@ -6,8 +6,6 @@
       "type": "shell",
       "command": "pwsh",
       "args": [
-        "-ExecutionPolicy",
-        "Bypass",
         "-File",
         "${workspaceFolder}/AISolution/scripts/workspace-setup.ps1",
         "-FirstRun"
@@ -18,9 +16,6 @@
         "panel": "new",
         "focus": true,
         "showReuseMessage": false
-      },
-      "runOptions": {
-        "runOn": "folderOpen"
       }
     },
     {
@@ -28,8 +23,6 @@
       "type": "shell",
       "command": "pwsh",
       "args": [
-        "-ExecutionPolicy",
-        "Bypass",
         "-File",
         "${workspaceFolder}/AISolution/scripts/verify-prerequisites.ps1"
       ],
@@ -45,8 +38,6 @@
       "type": "shell",
       "command": "pwsh",
       "args": [
-        "-ExecutionPolicy",
-        "Bypass",
         "-Command",
         "Write-Host 'Starting Azure authentication...' -ForegroundColor Cyan; az login --use-device-code; Write-Host ''; Write-Host 'Current Azure account:' -ForegroundColor Green; az account show"
       ],
@@ -76,10 +67,8 @@
       "type": "shell",
       "command": "pwsh",
       "args": [
-        "-ExecutionPolicy",
-        "Bypass",
         "-Command",
-        "$docsPath = '${workspaceFolder}/control-plane-docs-service'; cd $docsPath; if (Test-Path '.venv') { Write-Host 'Virtual environment exists' -ForegroundColor Green } else { Write-Host 'Creating virtual environment...' -ForegroundColor Cyan; python -m venv .venv }; Write-Host 'Activating and installing dependencies...' -ForegroundColor Cyan; .venv\\Scripts\\Activate.ps1; pip install -r requirements.txt"
+        "$docsPath = '${workspaceFolder}/control-plane-docs-service'; cd $docsPath; if (Test-Path '.venv') { Write-Host 'Virtual environment exists' -ForegroundColor Green } else { Write-Host 'Creating virtual environment...' -ForegroundColor Cyan; python -m venv .venv }; Write-Host 'Activating and installing dependencies...' -ForegroundColor Cyan; if ($IsWindows) { .venv/Scripts/Activate.ps1 } else { . .venv/bin/Activate.ps1 }; pip install -r requirements.txt"
       ],
       "problemMatcher": [],
       "presentation": {

@@ -27,11 +27,13 @@
     
     // Terminal configuration
     "terminal.integrated.defaultProfile.windows": "PowerShell",
+    "terminal.integrated.defaultProfile.linux": "pwsh",
+    "terminal.integrated.defaultProfile.osx": "pwsh",
     "terminal.integrated.shellIntegration.enabled": true,
     
     // Git configuration
     "git.autofetch": true,
-    "git.confirmSync": false,
+    "git.confirmSync": true,
     "git.enableSmartCommit": true,
     
     // GitHub Copilot
@@ -71,8 +73,9 @@
     // Azure
     "azureTerraform.terminal": "integrated",
     
-    // Python
-    "python.defaultInterpreterPath": "${workspaceFolder:Documentation Service}/.venv/bin/python",
+    // Python - Note: Set interpreter path per OS using VS Code's Python extension settings
+    // On Unix-like systems: .venv/bin/python
+    // On Windows: .venv/Scripts/python.exe
     
     // Security scanning
     "files.associations": {
@@ -91,6 +94,7 @@
       "ms-azuretools.vscode-azureterraform",
       "ms-azuretools.vscode-azureresourcegroups",
       "ms-azuretools.vscode-azurefunctions",
+      "ms-azuretools.vscode-azurecontainerapps",
       "ms-vscode.azurecli",
       "hashicorp.terraform",
       "amazonwebservices.aws-toolkit-vscode",
@@ -99,8 +103,10 @@
       // Languages & Development
       "ms-dotnettools.csharp",
       "ms-dotnettools.csdevkit",
+      "ms-dotnettools.vscode-dotnet-runtime",
       "ms-python.python",
       "ms-python.vscode-pylance",
+      "ms-python.debugpy",
       "ms-vscode.powershell",
       
       // Container & Docker
@@ -108,7 +114,6 @@
       "ms-kubernetes-tools.vscode-kubernetes-tools",
       
       // Code quality & Security
-      "ms-vscode.makefile-tools",
       "editorconfig.editorconfig",
       "davidanson.vscode-markdownlint",
       "esbenp.prettier-vscode",
@@ -116,9 +121,15 @@
       
       // Productivity
       "eamodio.gitlens",
+      "mhutchie.git-graph",
       "gruntfuggly.todo-tree",
       "aaron-bond.better-comments",
-      "usernamehw.errorlens"
+      "usernamehw.errorlens",
+      "streetsidesoftware.code-spell-checker",
+      
+      // Testing
+      "ms-vscode.test-adapter-converter",
+      "formulahendry.dotnet-test-explorer"
     ]
   },
   "tasks": {
@@ -129,8 +140,6 @@
         "type": "shell",
         "command": "pwsh",
         "args": [
-          "-ExecutionPolicy",
-          "Bypass",
           "-File",
           "${workspaceFolder:AISolution}/scripts/workspace-setup.ps1",
           "-FirstRun"
@@ -140,9 +149,6 @@
           "reveal": "always",
           "panel": "new",
           "focus": true
-        },
-        "runOptions": {
-          "runOn": "folderOpen"
         }
       },
       {
@@ -150,8 +156,6 @@
         "type": "shell",
         "command": "pwsh",
         "args": [
-          "-ExecutionPolicy",
-          "Bypass",
           "-File",
           "${workspaceFolder:AISolution}/scripts/verify-prerequisites.ps1"
         ],
@@ -166,10 +170,8 @@
         "type": "shell",
         "command": "pwsh",
         "args": [
-          "-ExecutionPolicy",
-          "Bypass",
           "-Command",
-          "az login --use-device-code; az account show"
+          "Write-Host 'Starting Azure authentication...' -ForegroundColor Cyan; az login --use-device-code; Write-Host ''; Write-Host 'Current Azure account:' -ForegroundColor Green; az account show"
         ],
         "problemMatcher": [],
         "presentation": {
@@ -196,10 +198,8 @@
         "type": "shell",
         "command": "pwsh",
         "args": [
-          "-ExecutionPolicy",
-          "Bypass",
           "-Command",
-          "cd '${workspaceFolder:Documentation Service}'; python -m venv .venv; .venv\\Scripts\\Activate.ps1; pip install -r requirements.txt"
+          "$docsPath = '${workspaceFolder:Documentation Service}'; cd $docsPath; if (Test-Path '.venv') { Write-Host 'Virtual environment exists' -ForegroundColor Green } else { Write-Host 'Creating virtual environment...' -ForegroundColor Cyan; python -m venv .venv }; Write-Host 'Activating and installing dependencies...' -ForegroundColor Cyan; if ($IsWindows) { .venv/Scripts/Activate.ps1 } else { . .venv/bin/Activate.ps1 }; pip install -r requirements.txt"
         ],
         "problemMatcher": [],
         "presentation": {
@@ -221,6 +221,27 @@
         "group": {
           "kind": "build",
           "isDefault": true
+        },
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "🏗️ Build AISolution (Release)",
+        "type": "shell",
+        "command": "dotnet",
+        "args": [
+          "build",
+          "${workspaceFolder:AISolution}/AISolution.sln",
+          "--configuration",
+          "Release"
+        ],
+        "problemMatcher": "$msCompile",
+        "group": "build",
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
         }
       },
       {
@@ -232,12 +253,52 @@
           "${workspaceFolder:AISolution}/AISolution.sln",
           "--configuration",
           "Debug",
-          "--no-build"
+          "--no-build",
+          "--logger",
+          "console;verbosity=normal"
         ],
         "problemMatcher": "$msCompile",
         "group": {
           "kind": "test",
           "isDefault": true
+        },
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "🧪 Run Tests with Coverage",
+        "type": "shell",
+        "command": "dotnet",
+        "args": [
+          "test",
+          "${workspaceFolder:AISolution}/AISolution.sln",
+          "--configuration",
+          "Debug",
+          "--collect:XPlat Code Coverage",
+          "--results-directory",
+          "${workspaceFolder:AISolution}/test-results"
+        ],
+        "problemMatcher": "$msCompile",
+        "group": "test",
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
+        }
+      },
+      {
+        "label": "🧹 Clean Solution",
+        "type": "shell",
+        "command": "dotnet",
+        "args": [
+          "clean",
+          "${workspaceFolder:AISolution}/AISolution.sln"
+        ],
+        "problemMatcher": "$msCompile",
+        "presentation": {
+          "reveal": "always",
+          "panel": "shared"
         }
       },
       {
@@ -247,7 +308,22 @@
         "args": [
           "${workspaceFolder:AI Control Plane}/DOCUMENTATION_INDEX.md"
         ],
-        "problemMatcher": []
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "never"
+        }
+      },
+      {
+        "label": "📖 Open Getting Started Guide",
+        "type": "shell",
+        "command": "code",
+        "args": [
+          "${workspaceFolder}/WORKSPACE_GETTING_STARTED.md"
+        ],
+        "problemMatcher": [],
+        "presentation": {
+          "reveal": "never"
+        }
       }
     ]
   },

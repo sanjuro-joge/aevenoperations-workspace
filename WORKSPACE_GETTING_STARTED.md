@@ -56,7 +56,10 @@ If you prefer manual setup or the automated setup fails:
    ```powershell
    cd control-plane-docs-service
    python -m venv .venv
+   # On Windows:
    .\.venv\Scripts\Activate.ps1
+   # On Linux/macOS:
+   . ./.venv/bin/Activate.ps1
    pip install -r requirements.txt
    ```
 
@@ -118,9 +121,9 @@ To run any task:
 
 ### Subscription & Tenant
 The workspace is configured for:
-- **Tenant ID**: `fb33c2c6-2c57-4f58-9e4c-9bbe189d8d81`
-- **Subscription ID**: `38bcd5e5-492f-42dd-940d-6a05a0b3b63d`
-- **Default Region**: `westeurope`
+- **Tenant ID**: `<your-azure-tenant-id>`
+- **Subscription ID**: `<your-azure-subscription-id>`
+- **Default Region**: `<your-default-azure-region>`
 
 ### Environments
 4 environments are configured:
@@ -167,7 +170,7 @@ The workspace recommends these extensions (install prompt will appear):
 ### VS Code Shortcuts
 - `Ctrl+P` - Quick file open
 - `Ctrl+Shift+F` - Search across all projects
-- `Ctrl+` \` - Toggle terminal
+- <code>Ctrl+`</code> - Toggle terminal
 - `Ctrl+Shift+P` - Command palette
 - `F12` - Go to definition
 - `Shift+F12` - Find all references
@@ -175,7 +178,7 @@ The workspace recommends these extensions (install prompt will appear):
 ### Terminal Tips
 - Use PowerShell 7+ for cross-platform compatibility
 - Run scripts from their respective project directories
-- Use `pwsh -ExecutionPolicy Bypass -File script.ps1` for scripts
+- If you encounter execution policy issues, prefer using signed scripts or adjusting policies with `-Scope Process -ExecutionPolicy RemoteSigned`
 
 ### Azure CLI Shortcuts
 ```powershell
@@ -201,7 +204,7 @@ az group list -o table
 
 ### Setup Issues
 **Problem**: Setup task fails with permission errors
-**Solution**: Run VS Code as administrator or use `pwsh -ExecutionPolicy Bypass`
+**Solution**: Ensure your PowerShell execution policy allows running scripts. Use `Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned` if needed.
 
 **Problem**: Azure authentication fails
 **Solution**: Run `az login --use-device-code` manually in terminal
