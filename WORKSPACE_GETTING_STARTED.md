@@ -57,7 +57,7 @@ If you prefer manual setup or the automated setup fails:
    cd control-plane-docs-service
    python -m venv .venv
    # On Windows:
-   .\.venv\Scripts\Activate.ps1
+   ./.venv/Scripts/Activate.ps1
    # On Linux/macOS:
    . ./.venv/bin/Activate.ps1
    pip install -r requirements.txt

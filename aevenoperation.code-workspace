@@ -141,7 +141,7 @@
         "command": "pwsh",
         "args": [
           "-File",
-          "${workspaceFolder:AISolution}/scripts/workspace-setup.ps1",
+          "${workspaceFolder}/AISolution/scripts/workspace-setup.ps1",
           "-FirstRun"
         ],
         "problemMatcher": [],
@@ -157,7 +157,7 @@
         "command": "pwsh",
         "args": [
           "-File",
-          "${workspaceFolder:AISolution}/scripts/verify-prerequisites.ps1"
+          "${workspaceFolder}/AISolution/scripts/verify-prerequisites.ps1"
         ],
         "problemMatcher": [],
         "presentation": {
@@ -185,7 +185,7 @@
         "command": "dotnet",
         "args": [
           "restore",
-          "${workspaceFolder:AISolution}/AISolution.sln"
+          "${workspaceFolder}/AISolution/AISolution.sln"
         ],
         "problemMatcher": "$msCompile",
         "presentation": {
@@ -199,7 +199,7 @@
         "command": "pwsh",
         "args": [
           "-Command",
-          "$docsPath = '${workspaceFolder:Documentation Service}'; cd $docsPath; if (Test-Path '.venv') { Write-Host 'Virtual environment exists' -ForegroundColor Green } else { Write-Host 'Creating virtual environment...' -ForegroundColor Cyan; python -m venv .venv }; Write-Host 'Activating and installing dependencies...' -ForegroundColor Cyan; if ($IsWindows) { .venv/Scripts/Activate.ps1 } else { . .venv/bin/Activate.ps1 }; pip install -r requirements.txt"
+          "$docsPath = '${workspaceFolder}/control-plane-docs-service'; cd $docsPath; if (Test-Path '.venv') { Write-Host 'Virtual environment exists' -ForegroundColor Green } else { Write-Host 'Creating virtual environment...' -ForegroundColor Cyan; python -m venv .venv }; Write-Host 'Activating and installing dependencies...' -ForegroundColor Cyan; if ($IsWindows) { .venv/Scripts/Activate.ps1 } else { . .venv/bin/Activate.ps1 }; pip install -r requirements.txt"
         ],
         "problemMatcher": [],
         "presentation": {
@@ -213,7 +213,7 @@
         "command": "dotnet",
         "args": [
           "build",
-          "${workspaceFolder:AISolution}/AISolution.sln",
+          "${workspaceFolder}/AISolution/AISolution.sln",
           "--configuration",
           "Debug"
         ],
@@ -233,7 +233,7 @@
         "command": "dotnet",
         "args": [
           "build",
-          "${workspaceFolder:AISolution}/AISolution.sln",
+          "${workspaceFolder}/AISolution/AISolution.sln",
           "--configuration",
           "Release"
         ],
@@ -250,7 +250,7 @@
         "command": "dotnet",
         "args": [
           "test",
-          "${workspaceFolder:AISolution}/AISolution.sln",
+          "${workspaceFolder}/AISolution/AISolution.sln",
           "--configuration",
           "Debug",
           "--no-build",
@@ -273,12 +273,12 @@
         "command": "dotnet",
         "args": [
           "test",
-          "${workspaceFolder:AISolution}/AISolution.sln",
+          "${workspaceFolder}/AISolution/AISolution.sln",
           "--configuration",
           "Debug",
           "--collect:XPlat Code Coverage",
           "--results-directory",
-          "${workspaceFolder:AISolution}/test-results"
+          "${workspaceFolder}/AISolution/test-results"
         ],
         "problemMatcher": "$msCompile",
         "group": "test",
@@ -293,7 +293,7 @@
         "command": "dotnet",
         "args": [
           "clean",
-          "${workspaceFolder:AISolution}/AISolution.sln"
+          "${workspaceFolder}/AISolution/AISolution.sln"
         ],
         "problemMatcher": "$msCompile",
         "presentation": {
@@ -306,7 +306,7 @@
         "type": "shell",
         "command": "code",
         "args": [
-          "${workspaceFolder:AI Control Plane}/DOCUMENTATION_INDEX.md"
+          "${workspaceFolder}/ai-control-plane/DOCUMENTATION_INDEX.md"
         ],
         "problemMatcher": [],
         "presentation": {
@@ -335,9 +335,9 @@
         "type": "coreclr",
         "request": "launch",
         "preLaunchTask": "🏗️ Build AISolution",
-        "program": "${workspaceFolder:AISolution}/src/bin/Debug/net8.0/AISolution.dll",
+        "program": "${workspaceFolder}/AISolution/src/bin/Debug/net8.0/AISolution.dll",
         "args": [],
-        "cwd": "${workspaceFolder:AISolution}/src",
+        "cwd": "${workspaceFolder}/AISolution/src",
         "console": "internalConsole",
         "stopAtEntry": false
       },
@@ -345,9 +345,9 @@
         "name": "Documentation Service (Python)",
         "type": "python",
         "request": "launch",
-        "program": "${workspaceFolder:Documentation Service}/src/api/main.py",
+        "program": "${workspaceFolder}/control-plane-docs-service/src/api/main.py",
         "console": "integratedTerminal",
-        "cwd": "${workspaceFolder:Documentation Service}"
+        "cwd": "${workspaceFolder}/control-plane-docs-service"
       }
     ],
     "compounds": []
