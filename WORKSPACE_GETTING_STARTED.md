@@ -1,6 +1,6 @@
 # 🚀 Workspace Getting Started Guide
 
-Welcome to the **AE ven Operation Multi-Cloud Workspace**! This guide will help you get started quickly.
+Welcome to the **Aeven Operation Multi-Cloud Workspace**! This guide will help you get started quickly.
 
 ## 📁 Workspace Structure
 
